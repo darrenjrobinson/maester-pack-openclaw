@@ -88,6 +88,13 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - **Findings on the Anthropic CLI runtime:** a sandbox configured on the agent does not confine it (exec is not routed into a sandbox, and before the allow-list the agent read a host file); skills are advertised at sandbox paths it cannot open, so the instructions moved into the agent's `AGENTS.md`. The privileged work therefore lives in an MCP tool whose parameters are enumerated and whose sandboxes it creates itself.
 - Two defects fixed on the way: the first output cut off the failure lines that name the culprit and gave no overall total, so the agent miscounted; and the snapshot was not uploaded into the `OCCFG` sandbox, so all 11 tests errored.
 
+### OCMCP complete except 1006 (18 Dec)
+- Added `1001` (MCP OAuth clients are public clients with delegated access only), `1002` (client scopes are read-only), `1003` (resource apps hardened), `1004` (Conditional Access protects resource apps), `1007` (no directory roles) and `1010` (legacy Microsoft MCP Server for Enterprise grants removed, from the migration guide in `microsoft/EnterpriseMCP`). The pack now has 9 tests, valid, **Risk: Low**.
+- Live results (`evidence/day3/04-*`): the good identities pass 9 of 9; with the seeded bad examples 5 fail (`1001`, `1003`, `1005`, `1008`, `1009`) and 4 pass. All 20 tests of both packs also run inside their sandboxes in about 25 seconds (`evidence/day3/03-*`).
+- Honest note: `1002`, `1004`, `1007` and `1010` have only passing examples in the demo tenant (no delegated write scope, no directory role, every app is covered by an All-resources policy, and the deprecated server is not provisioned). `1006` (remote Function app authentication) is deferred because the tenant has no MCP Function app and the logic cannot be run.
+- **Regression caught:** when the `--interactive` option was added, the default mode broke (an array splat passed `-NonInteractive` as a positional string) and both packs returned no results. Only the interactive path had been re-tested. The fix is a hashtable splat, and both modes are now tested after every change to the runner.
+- The mixed OpenClaw fixture now contains the deprecated Microsoft endpoint with no tool filter, so `OCCFG` `1013` and `1014` fail on it, next to a correctly filtered `microsoft-admin` entry that passes.
+
 ## Rules we follow
 
 1. Capture at the time, with `evidence/scripts/capture.sh <day> <label> -- <command>`. Do not reconstruct later.

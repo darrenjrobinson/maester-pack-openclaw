@@ -52,8 +52,11 @@ def run_pack(pack, outdir, cfg, env, interactive=False):
         lokka, azmcp, bad = env["MAESTER_LOKKA_APP_ID"], env["MAESTER_AZUREMCP_APP_ID"], env["MAESTER_BADAPP_APP_ID"]
         graph = [lokka] + ([bad] if cfg["identities"] == "demo" else [])
         azure = [lokka] + ([azmcp] if cfg["identities"] == "demo" else [])
+        clients = [env["MAESTER_MSMCP_APP_ID"]] + ([bad] if cfg["identities"] == "demo" else [])
+        resources = [env["MAESTER_DEMOMCP_APP_ID"]] + ([env["MAESTER_WEAKMCP_APP_ID"]] if cfg["identities"] == "demo" else [])
         settings = {"OpenClawMcp.GraphMcpAppIds": graph, "OpenClawMcp.AzureIdentityAppIds": azure,
-                    "OpenClawMcp.AzureSubscriptionIds": [env["MAESTER_AZURE_SUBSCRIPTION_ID"]]}
+                    "OpenClawMcp.AzureSubscriptionIds": [env["MAESTER_AZURE_SUBSCRIPTION_ID"]],
+                    "OpenClawMcp.ClientAppIds": clients, "OpenClawMcp.ResourceAppIds": resources}
         ups += [f"{env['MAESTER_CERT_PEM']}:/sandbox/cred/cert.pem", f"{env['MAESTER_KEY_PEM']}:/sandbox/cred/key.pem", f"{env['MAESTER_PFX_PATH']}:/sandbox/cred/cert.pfx"]
         proc_env = {"MAESTER_TENANT_ID": env["MAESTER_TENANT_ID"], "MAESTER_CLIENT_ID": env["MAESTER_CLIENT_ID"], "MAESTER_PFX_PASSWORD": env["MAESTER_PFX_PASSWORD"]}
         envfrom = ["--env-from", "MAESTER_TENANT_ID", "--env-from", "MAESTER_CLIENT_ID", "--env-from", "MAESTER_PFX_PASSWORD"]

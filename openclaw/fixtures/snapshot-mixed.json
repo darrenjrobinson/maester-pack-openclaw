@@ -136,6 +136,10 @@
         "docs": {
           "url": "https://learn.microsoft.com/api/mcp",
           "transport": "streamable-http"
+        },
+        "microsoft-enterprise": {
+          "url": "https://mcp.svc.cloud.microsoft/enterprise",
+          "transport": "streamable-http"
         }
       }
     }

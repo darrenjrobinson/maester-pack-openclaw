@@ -53,6 +53,18 @@
       "Default": [],
       "Sensitive": false,
       "Description": "Azure subscriptions whose role assignments are checked. Empty means every subscription the scanning identity can see."
+    },
+    "OpenClawMcp.ClientAppIds": {
+      "Type": "string[]",
+      "Default": [],
+      "Sensitive": false,
+      "Description": "Application (client) IDs of the OAuth client apps that MCP clients such as the Microsoft MCP Server for IT Admins sign in with."
+    },
+    "OpenClawMcp.ResourceAppIds": {
+      "Type": "string[]",
+      "Default": [],
+      "Sensitive": false,
+      "Description": "Application (client) IDs of Entra-protected MCP resource apps (the APIs an MCP server exposes)."
     }
   }
 }

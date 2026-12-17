@@ -35,6 +35,9 @@ function Get-OcGraphApp {
     [pscustomobject]@{
         AppId = $AppId; Found = $true; Name = $app.displayName; ObjectId = $app.id; ServicePrincipalId = $sp.id
         Audience = $app.signInAudience; Secrets = @($app.passwordCredentials); Certificates = @($app.keyCredentials)
+        PublicRedirects = @($app.publicClient.redirectUris); WebRedirects = @($app.web.redirectUris)
+        IdentifierUris = @($app.identifierUris); ExposedScopes = @($app.api.oauth2PermissionScopes | ForEach-Object { $_.value })
+        AssignmentRequired = $sp.appRoleAssignmentRequired
         Declared = $declared; GrantedApp = $grantedApp; GrantedDelegated = $grantedDelegated
     }
 }

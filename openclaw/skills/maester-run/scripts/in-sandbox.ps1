@@ -19,7 +19,7 @@ if ($Pack -eq 'ocmcp') {
     $sec = ConvertTo-SecureString $env:MAESTER_PFX_PASSWORD -AsPlainText -Force
     Connect-AzAccount -ServicePrincipal -ApplicationId $env:MAESTER_CLIENT_ID -Tenant $env:MAESTER_TENANT_ID -CertificatePath /sandbox/cred/cert.pfx -CertificatePassword $sec -Scope Process | Out-Null
 }
-$mode = if ($Interactive) { @() } else { @('-NonInteractive') }
+$mode = if ($Interactive) { @{} } else { @{ NonInteractive = $true } }   # a hashtable splat passes a real switch; an array would pass a positional string
 Invoke-Maester -Pack $code -SkipBuiltIn @mode -OutputHtmlFile "$work/report.html" -OutputJsonFile "$work/results.json" -OutputMarkdownFile "$work/results.md" | Out-Null
 $r = Get-Content "$work/results.json" -Raw | ConvertFrom-Json
 "DONE passed=$($r.PassedCount) failed=$($r.FailedCount) skipped=$($r.SkippedCount) notrun=$($r.NotRunCount) investigate=$($r.InvestigateCount) error=$($r.ErrorCount)"
