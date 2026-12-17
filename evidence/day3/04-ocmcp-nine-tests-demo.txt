@@ -1,4 +1,4 @@
-# captured: 2026-12-18T10:01:05+11:00
+# captured: 2026-12-18T10:18:03+11:00
 # host:     agenthost
 # command:  pwsh -File openclaw/scripts/run-ocmcp.ps1 -Scenario demo -Detail (IDs removed from the output)
 
@@ -6,10 +6,10 @@ MP.OCMCP.1001   Failed    MCP OAuth clients are public clients with delegated ac
       These apps are not safe OAuth clients for an MCP server:
       - **Microsoft MCP Client (OpenClaw)**: public client, delegated access only, no credentials.
       - **openclaw-agent**: **holds application permissions (`Mail.ReadWrite`), which act without a signed-in user; 1 client secret(s); no redirect URI, so it is not an interactive client**.
-MP.OCMCP.1002   Passed    MCP OAuth client scopes are read-only
-      Well done.
+MP.OCMCP.1002   Failed    MCP OAuth client scopes are read-only
+      These MCP clients hold delegated scopes that allow changes. The signed-in user's roles are the only limit:
       - **Microsoft MCP Client (OpenClaw)**: 5 delegated scope(s), none can change anything.
-      - **openclaw-agent**: 1 delegated scope(s), none can change anything.
+      - **openclaw-agent** can change things as the signed-in user: `User.ReadWrite.All`
 MP.OCMCP.1003   Failed    MCP resource apps are hardened
       These Entra-protected MCP resource apps are looser than they should be:
       - **Demo MCP Resource (OpenClaw)**: single tenant, identifier URI set, 1 scope(s), user assignment required.
@@ -22,18 +22,18 @@ MP.OCMCP.1005   Failed    Azure identities behind the Azure MCP and Lokka are le
       An identity used by an MCP server can change Azure resources. The Azure MCP's `--read-only` flag is only a client-side switch, and Lokka has no such switch the model cannot change, so the role assignment is the real guard:
       - **Lokka (OpenClaw)**: no Owner, Contributor or access-administrator role at subscription scope (1 role assignment(s) read for this identity).
       - **Azure MCP (OpenClaw)** holds **Contributor** at subscription scope.
-MP.OCMCP.1007   Passed    MCP service principals hold no directory roles
-      Well done.
+MP.OCMCP.1007   Failed    MCP service principals hold no directory roles
+      An identity used by an MCP server holds a directory role, so it can act far beyond its API permissions:
       - **Microsoft MCP Client (OpenClaw)**: no directory role.
       - **Azure MCP (OpenClaw)**: no directory role.
       - **Lokka (OpenClaw)**: no directory role.
-      - **openclaw-agent**: no directory role.
+      - **openclaw-agent** holds the directory role(s) `Directory Readers`.
 MP.OCMCP.1008   Failed    The Lokka app holds no write permissions
       At least one app behind a Graph MCP server holds write permissions. Lokka has no read-only switch the model cannot change, so these permissions are the last guard:
       - **Lokka (OpenClaw)**: read-only. No write permission is declared or granted.
       - **openclaw-agent** can change the tenant:
-        - declared: `Application: Mail.ReadWrite`
-        - granted:  `Application: Mail.ReadWrite`
+        - declared: `Delegated: User.ReadWrite.All`, `Application: Mail.ReadWrite`
+        - granted:  `Application: Mail.ReadWrite`, `Delegated: User.ReadWrite.All`
 MP.OCMCP.1009   Failed    The Lokka app uses certificate credentials
       These apps authenticate in a way that is easy to leak:
       - **Lokka (OpenClaw)**: certificate only, no secrets.

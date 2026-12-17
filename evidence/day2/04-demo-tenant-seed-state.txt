@@ -1,8 +1,8 @@
-# captured: 2026-12-17T19:12:04+11:00
+# captured: 2026-12-18T10:17:57+11:00
 # host:     agenthost
 # command:  pwsh -NoProfile -File openclaw/scripts/inspect-demo-tenant.ps1
 
-Service principals in tenant (all pages): 134
+Service principals in tenant (all pages): 135
 === [Demo MCP resource (good)] Demo MCP Resource (OpenClaw)
     credentials : secrets=0 certificates=0
     exposes API : uri=[api://<id>] scopes=[Demo.Read] audience=AzureADMyOrg
@@ -32,11 +32,11 @@ Service principals in tenant (all pages): 134
 === [BAD EXAMPLE] openclaw-agent
     credentials : secrets=1 certificates=0
     redirects   : public=[] web=[]
-    declared    : App:Mail.ReadWrite, Deleg:User.Read
+    declared    : App:Mail.ReadWrite, Deleg:User.Read, Deleg:User.ReadWrite.All
     assignment required : False
     granted app roles : Mail.ReadWrite
-    granted delegated : User.Read
-    directory roles   : 0
+    granted delegated : User.Read User.ReadWrite.All
+    directory roles   : 1
 === [Microsoft MCP client] Microsoft MCP Client (OpenClaw)
     credentials : secrets=0 certificates=0
     redirects   : public=[http://127.0.0.1] web=[]
