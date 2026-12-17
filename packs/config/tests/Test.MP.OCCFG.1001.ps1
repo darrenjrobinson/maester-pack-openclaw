@@ -1,14 +1,11 @@
-﻿function Test-OPENCLAW1001 {
+﻿function Test-MPOCCFG1001 {
     <#
     .SYNOPSIS
-    Agent apps have an owner
+    Replace with your first check
     #>
     [MaesterTest(
-        Id       = 'OPENCLAW.1001',
-        Title    = 'Agent apps have an owner',
-        Product  = 'entra',
-        Feature  = 'applications',
-        Area     = 'agent-identity',
+        Id       = 'MP.OCCFG.1001',
+        Title    = 'Replace with your first check',
         Severity = 'Medium',
         Service  = 'Graph'
     )]

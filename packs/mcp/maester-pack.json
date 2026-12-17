@@ -1,0 +1,35 @@
+{
+  "$schema": "https://maester.dev/schemas/maester-pack-1.0.json",
+  "Id": "darrenjrobinson.openclaw-mcp",
+  "Guid": "3e2dcbde-6f05-4f55-add8-6a5f43dd1bf3",
+  "Name": "OpenClaw MCP Servers (Entra and Azure)",
+  "Description": "Checks the Entra app registrations, consent, Conditional Access and Azure access behind the MCP servers that OpenClaw uses against Entra and Azure. Read-only.",
+  "Version": "0.1.0",
+  "Publisher": "darrenjrobinson",
+  "License": "MIT",
+  "RequiresMaester": ">=3.0",
+  "Code": "OCMCP",
+  "Suites": [
+    "tests"
+  ],
+  "Uses": {
+    "Services": [
+      "Graph",
+      "Azure"
+    ],
+    "GraphScopes": [
+      "Application.Read.All",
+      "Directory.Read.All",
+      "Policy.Read.All",
+      "RoleManagement.Read.All"
+    ],
+    "TenantWrites": [],
+    "Network": [
+      "graph.microsoft.com",
+      "management.azure.com"
+    ],
+    "Modules": []
+  },
+  "Homepage": "https://github.com/darrenjrobinson/maester-pack-openclaw",
+  "Support": "https://github.com/darrenjrobinson/maester-pack-openclaw/issues"
+}

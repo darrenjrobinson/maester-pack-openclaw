@@ -1,0 +1,24 @@
+# Validates each pack the way Maester does when someone installs it (Test-MtPack).
+# Pattern adapted from merill/maester-pack-cloudflare (MIT).
+name: Test packs
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test-pack:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        pack: [config, mcp]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test-MtPack ${{ matrix.pack }}
+        shell: pwsh
+        run: |
+          Install-Module Maester -RequiredVersion 3.0.0 -Scope CurrentUser -Force
+          Import-Module Maester
+          $result = Test-MtPack -Path ./packs/${{ matrix.pack }}
+          $result | Format-List | Out-String | Write-Host
+          if (-not $result.IsValid) { throw 'Test-MtPack found problems.' }

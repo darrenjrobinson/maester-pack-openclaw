@@ -7,6 +7,7 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 | Claim | Proof | Status |
 |---|---|---|
 | Tools: skills call `pwsh`/Maester | `evidence/day*/` transcripts and video | Pending (Day 2+) |
+| Packs are valid and low risk | `Test-MtPack` output, CI run | Done for scaffolds (D1) |
 | State: each run is compared with the previous | stored result files and `maester-diff` output | Pending (Day 4) |
 | Coordination: run, diff, triage in one chain | automation run record | Pending (Day 5) |
 | Workflow: scheduled run without a human | `openclaw cron runs` output | Pending (Day 5) |
@@ -23,6 +24,7 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - GitHub repo created (private for now, made public at submission). First push succeeded once the owner added the repo to the token scope.
 - Maester 3.0.0 (stable, pinned) and Microsoft.Graph.Authentication 2.42.0 installed in user scope on agenthost (`evidence/day1/07-install-maester.txt`).
 - `New-MtTest` scaffolded `custom/Test.OPENCLAW.1001.ps1/.md` and `Get-MtTest` reports `IsValid: True` (`evidence/day1/08-scaffold-test-1001.txt`). This is only the scaffold: the test logic is not written and nothing has run against a tenant yet.
+- Re-scoped on Doc's instruction. Repo renamed `maester-pack-openclaw` (Maester pack naming convention). The earlier non-pack scaffold was removed. Two real packs were scaffolded with `New-MtPack`: `packs/config` (`OCCFG`) and `packs/mcp` (`OCMCP`). `Test-MtPack` reports both `IsValid: True`, `Risk: Low` (`evidence/day1/09-*.txt`). No test logic is written yet.
 - Not yet shown on video: the OpenClaw side. OpenShell is running, but OpenClaw is not using it until the plugin is configured (Day 2).
 
 ## Rules we follow

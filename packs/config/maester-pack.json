@@ -1,0 +1,24 @@
+{
+  "$schema": "https://maester.dev/schemas/maester-pack-1.0.json",
+  "Id": "darrenjrobinson.openclaw-config",
+  "Guid": "afd4e25d-a3a9-414f-8219-b978229ef11e",
+  "Name": "OpenClaw Configuration",
+  "Description": "Checks the security configuration of an OpenClaw installation from a redacted snapshot. Offline: no network, no tenant, no Graph.",
+  "Version": "0.1.0",
+  "Publisher": "darrenjrobinson",
+  "License": "MIT",
+  "RequiresMaester": ">=3.0",
+  "Code": "OCCFG",
+  "Suites": [
+    "tests"
+  ],
+  "Uses": {
+    "Services": [],
+    "GraphScopes": [],
+    "TenantWrites": [],
+    "Network": [],
+    "Modules": []
+  },
+  "Homepage": "https://github.com/darrenjrobinson/maester-pack-openclaw",
+  "Support": "https://github.com/darrenjrobinson/maester-pack-openclaw/issues"
+}

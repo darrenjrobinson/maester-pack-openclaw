@@ -1,0 +1,19 @@
+# captured: 2026-12-17T16:53:01+11:00
+# host:     agenthost
+# command:  pwsh -NoProfile -Command $ProgressPreference='SilentlyContinue'; Import-Module Maester; Test-MtPack ./packs/config | Format-List | Out-String
+
+
+Id       : darrenjrobinson.openclaw-config
+Version  : 0.1.0
+IsValid  : True
+Risk     : Low
+Errors   : {}
+Warnings : {}
+Findings : {}
+TestIds  : {MP.OCCFG.1001}
+Digest   : sha256:13d392a0ec1574e9a636143bf66429915a33914ecb6cae9f6521bec19b581e0d
+Path     : /home/marvin/.openclaw/workspace/repos/maester-pack-openclaw/packs/config
+
+
+
+# exit: 0
