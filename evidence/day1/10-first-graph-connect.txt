@@ -1,0 +1,13 @@
+# captured: 2026-12-17T17:10:34+11:00
+# host:     agenthost
+# command:  pwsh -NoProfile -File openclaw/scripts/connect-demo.ps1
+
+Connected      : True
+AuthType       : AppOnly
+Credential     : ClientCertificate
+Granted roles  : 0
+GET applications (count): FAILED (Response status code does not indicate success: Forbidden (Forbidden).)
+GET servicePrincipals (count): FAILED (Response status code does not indicate success: Forbidden (Forbidden).)
+GET conditionalAccess policies: FAILED (Response status code does not indicate success: Forbidden (Forbidden).)
+
+# exit: 0
