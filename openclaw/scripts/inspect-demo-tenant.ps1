@@ -3,7 +3,7 @@
 Read-only inventory of the demo apps and the Azure role assignments, with sanitised output (names only, no IDs).
 .NOTES
 Needs MAESTER_TENANT_ID, MAESTER_CLIENT_ID, MAESTER_CERT_PEM, MAESTER_KEY_PEM, MAESTER_PFX_PATH, MAESTER_PFX_PASSWORD,
-MAESTER_AZURE_SUBSCRIPTION_ID and the app IDs MAESTER_LOKKA_APP_ID, MAESTER_AZUREMCP_APP_ID, MAESTER_MSMCP_APP_ID, MAESTER_DEMOMCP_APP_ID.
+MAESTER_AZURE_SUBSCRIPTION_ID and the app IDs MAESTER_LOKKA_APP_ID, MAESTER_AZUREMCP_APP_ID, MAESTER_MSMCP_APP_ID, MAESTER_DEMOMCP_APP_ID, MAESTER_WEAKMCP_APP_ID.
 Every Graph read follows paging: a page holds 100 service principals by default, and a script that stops at page one misses objects.
 #>
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
@@ -14,7 +14,7 @@ Connect-MgGraph -TenantId $env:MAESTER_TENANT_ID -ClientId $env:MAESTER_CLIENT_I
 $graph = (Get-All 'v1.0/servicePrincipals?$filter=appId eq ''00000003-0000-0000-c000-000000000000''&$select=id,appRoles,oauth2PermissionScopes') | Select-Object -First 1
 $rn = @{}; $graph.appRoles | ForEach-Object { $rn[$_.id] = $_.value }
 $sn = @{}; $graph.oauth2PermissionScopes | ForEach-Object { $sn[$_.id] = $_.value }
-$role = @{ $env:MAESTER_CLIENT_ID = 'Maester pack (read-only)'; $env:MAESTER_LOKKA_APP_ID = 'Lokka (good example)'; $env:MAESTER_AZUREMCP_APP_ID = 'Azure MCP'; $env:MAESTER_MSMCP_APP_ID = 'Microsoft MCP client'; $env:MAESTER_DEMOMCP_APP_ID = 'Demo MCP resource' }
+$role = @{ $env:MAESTER_CLIENT_ID = 'Maester pack (read-only)'; $env:MAESTER_LOKKA_APP_ID = 'Lokka (good example)'; $env:MAESTER_AZUREMCP_APP_ID = 'Azure MCP'; $env:MAESTER_MSMCP_APP_ID = 'Microsoft MCP client'; $env:MAESTER_DEMOMCP_APP_ID = 'Demo MCP resource (good)'; $env:MAESTER_WEAKMCP_APP_ID = 'Demo MCP resource (weak)' }
 $apps = Get-All 'v1.0/applications?$select=id,appId,displayName,signInAudience,passwordCredentials,keyCredentials,requiredResourceAccess,publicClient,web,api,identifierUris&$top=999'
 $sps  = Get-All 'v1.0/servicePrincipals?$select=id,appId,displayName,appRoleAssignmentRequired&$top=999'
 "Service principals in tenant (all pages): $($sps.Count)"

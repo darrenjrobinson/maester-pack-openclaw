@@ -1,14 +1,23 @@
-# captured: 2026-12-17T18:40:52+11:00
+# captured: 2026-12-17T19:12:04+11:00
 # host:     agenthost
 # command:  pwsh -NoProfile -File openclaw/scripts/inspect-demo-tenant.ps1
 
-Service principals in tenant (all pages): 133
-=== [Demo MCP resource] Demo MCP Resource (OpenClaw)
+Service principals in tenant (all pages): 134
+=== [Demo MCP resource (good)] Demo MCP Resource (OpenClaw)
     credentials : secrets=0 certificates=0
     exposes API : uri=[api://<id>] scopes=[Demo.Read] audience=AzureADMyOrg
     redirects   : public=[] web=[]
     declared    : Deleg:User.Read
     assignment required : True
+    granted app roles : 
+    granted delegated : 
+    directory roles   : 0
+=== [Demo MCP resource (weak)] Demo MCP Resource (weak)
+    credentials : secrets=0 certificates=0
+    exposes API : uri=[api://<id>] scopes=[Demo.ReadWrite] audience=AzureADMultipleOrgs
+    redirects   : public=[] web=[]
+    declared    : Deleg:User.Read
+    assignment required : False
     granted app roles : 
     granted delegated : 
     directory roles   : 0
@@ -56,13 +65,13 @@ Service principals in tenant (all pages): 133
 Security Defaults enabled: False
 Conditional Access policies: 6
   [Require multifactor authentication for selected admins] state=enabled
-      users include: roles(16) | exclude: 0 user(s) | apps: All
+      users include: roles(16) | exclude: 2 user(s) | apps: All
       grant: mfa (OR)
   [Block legacy authentication] state=enabled
       users include: All | exclude: 0 user(s) | apps: All
       grant: block (OR)
   [Require multifactor authentication for all users] state=enabled
-      users include: All | exclude: 0 user(s) | apps: All
+      users include: All | exclude: 3 user(s) | apps: All
       grant: mfa (OR)
   [Require multifactor authentication for Azure management] state=enabled
       users include: All | exclude: 0 user(s) | apps: Azure Resource Manager
