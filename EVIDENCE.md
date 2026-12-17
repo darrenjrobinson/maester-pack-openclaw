@@ -19,6 +19,8 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - OpenShell v0.1.12 installed with no root (CLI, gateway, Docker driver, prover) as a systemd user service with mTLS. Setup notes: `docs/openshell-setup.md`.
 - Proof: `evidence/day1/01` to `05` (versions, unit, failure then success in the journal, status, a real sandbox run).
 - Decisions: v0.1.12 not v0.1.13 (no Docker driver artifact in 0.1.13). OpenClaw config untouched; the pack gets its own agent.
+- Demo certificate generated on agenthost (self-signed, RSA 2048, 90 days). The private key stays in a 700 directory outside the workspace and repo; only public details are recorded (`evidence/day1/06-demo-cert-public-details.txt`). The public certificate was sent to the repo owner to upload to a read-only app registration.
+- GitHub repo created (private for now, made public at submission).
 - Not yet shown on video: the OpenClaw side. OpenShell is running, but OpenClaw is not using it until the plugin is configured (Day 2).
 
 ## Rules we follow

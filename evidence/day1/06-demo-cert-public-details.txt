@@ -1,0 +1,12 @@
+# captured: 2026-12-17T16:31:20+11:00
+# host:     agenthost
+# command:  bash -c openssl x509 -in $SECRETS_DIR/maester-pack.cert.pem -noout -subject -issuer -dates; openssl x509 -in $SECRETS_DIR/maester-pack.cert.pem -noout -fingerprint -sha1; openssl x509 -in $SECRETS_DIR/maester-pack.cert.pem -noout -fingerprint -sha256
+
+subject=CN=maester-openclaw-pack-demo
+issuer=CN=maester-openclaw-pack-demo
+notBefore=Dec 17 05:30:18 2026 GMT
+notAfter=Mar 17 05:30:18 2027 GMT
+sha1 Fingerprint=A0:FA:B3:D1:9D:BA:03:3E:3C:BC:23:89:63:4A:73:69:18:1F:5E:D2
+sha256 Fingerprint=C8:A4:42:8A:C4:B0:CF:97:E3:6C:DD:3E:EC:A7:20:85:96:D4:80:C2:A1:38:87:3B:51:44:19:F8:2C:ED:59:5E
+
+# exit: 0
