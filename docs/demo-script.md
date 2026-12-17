@@ -30,13 +30,13 @@
 
 ## 3. Storyboard (main cut, 3:00)
 
-Narration is written to be spoken at an easy pace: about 340 words in total, which leaves room for the visuals to breathe.
+The pack agent runs on Sonnet 5.5 through the Anthropic CLI. Narration is written to be spoken at an easy pace: about 340 words in total, which leaves room for the visuals to breathe.
 
 | Time | On screen | Say | OpenShell moment |
 |---|---|---|---|
 | 0:00 to 0:20 | Title card, then a terminal. Three lines of text: agent identity, MCP credentials, packs run unsandboxed. | "AI agents are identities now. Mine reaches Entra and Azure through MCP servers like Lokka and the Azure MCP, and each one carries a credential. Maester tests a tenant, and its new packs run PowerShell in your own session, with no sandbox. So who audits the auditor?" | none yet: set up the stakes |
 | 0:20 to 0:55 | Terminal. The collector writes `openclaw-snapshot.json`. Then the pack runs inside a sandbox. The Maester console dashboard fills in: 11 tests, red and green. | "Pack one: Maester checks OpenClaw itself. A collector writes a redacted snapshot of my config, secrets removed. The pack runs inside an NVIDIA OpenShell sandbox with no network rule at all. Watch: a request to Graph is blocked, and eleven tests run offline. Gateway auth, dangerous flags, open Telegram groups, plaintext secrets: pass or fail, in Maester's console." | **Zero egress.** A Graph request prints BLOCKED (no egress) from inside the sandbox |
-| 0:55 to 1:35 | OpenClaw chat with the pack agent: "Audit the identities behind my MCP servers." Then the OCMCP results: Lokka app passes; `openclaw-agent` fails (Mail.ReadWrite, client secret); Azure MCP identity fails (Contributor). | "Pack two: OpenClaw checks Entra and Azure through Maester. I ask my pack agent to audit the identities behind my MCP servers. The Lokka app is clean: certificate only, read-only permissions. This agent app holds Mail.ReadWrite and a client secret. And the Azure MCP identity holds Contributor on the whole subscription. The read-only flag is just a client switch. The role is the real guard." | The agent itself runs in an OpenShell sandbox (`sandbox_exec`) |
+| 0:55 to 1:35 | OpenClaw chat with the pack agent: "Audit the identities behind my MCP servers." Then the OCMCP results: Lokka app passes; `openclaw-agent` fails (Mail.ReadWrite, client secret); Azure MCP identity fails (Contributor). | "Pack two: OpenClaw checks Entra and Azure through Maester. I ask my pack agent to audit the identities behind my MCP servers. The Lokka app is clean: certificate only, read-only permissions. This agent app holds Mail.ReadWrite and a client secret. And the Azure MCP identity holds Contributor on the whole subscription. The read-only flag is just a client switch. The role is the real guard." | Each pack runs in a sandbox the tool creates for it. The agent has no shell and no file tool |
 | 1:35 to 2:15 | Chat, the Lokka tool. First `lokka-get-guardrails` showing `enabled: false`. Then a read of the tenant name: success. Then a request to create an application: `403 policy_denied`. | "Now the dangerous part. Lokka can create apps, grant permissions, even switch its own guardrails off, and they are off right now. I ask the agent for the tenant name: fine. I ask it to create an application: blocked. That refusal is not Lokka and it is not Graph. It is the OpenShell policy around Lokka, checked per request, before anything leaves the sandbox." | **Per-request enforcement.** `policy_denied` names the policy and rule; the write never reaches Microsoft |
 | 2:15 to 2:40 | Terminal: two `openshell-prover check` runs. `within_boundary`, then `exceeds_boundary` with a counterexample line. | "Anyone can say a policy is safe. OpenShell's prover checks it. The read-only policy is within the boundary. A policy that allows Azure writes exceeds it, and the prover names the exact request that breaks it: a PUT on management.azure.com." | **Proof, not assertion.** A counterexample the audience can read |
 | 2:40 to 3:00 | The HTML report, packs in the sidebar, Low risk badges. Then the install command and the repo URL. | "Maester gives one offline report with both packs and their risk badge. Two packs, a sandbox, one install command. Maester tells you what is wrong. OpenClaw runs it every week. OpenShell makes sure the checking cannot change anything." | Closing line ties the three roles together |
@@ -62,20 +62,20 @@ This is the argument for the North Pole Security award, in the order a judge wil
 **Be honest about the limits, on camera or in the post:**
 
 - A read-only method filter is not a guarantee that a `GET` has no side effect, and a Graph `$batch` request can carry sub-requests the proxy cannot see. The app's read-only permissions are the second layer.
-- Exec from the `claude-cli` runtime is not routed into the sandbox. The pack agent therefore uses an OpenAI model.
+- On the Anthropic CLI runtime the agent process is **not itself inside a sandbox**: exec is not routed into one, it could read host files before the confinement was added, and its skills were advertised at sandbox paths it cannot open. The pack agent is therefore confined by an allow-list of two tool families and workspace-only file access, and every privileged action happens in a sandbox the tool creates. Say this plainly.
 - The first version of one test falsely passed an identity with Contributor. It was caught by running the bad example, and fixed. Say so: it shows why good-versus-bad examples matter.
 
 ## 5. Run sheet
 
-Run these on agenthost, in this order. Use a terminal at 1080p with a large font. The console dashboard needs a real terminal, so do not record from a log.
+You will record from another host, so run these over SSH on agenthost, in this order, with the terminal at 1080p and a large font. Use a terminal at 1080p with a large font. The console dashboard needs a real terminal, so do not record from a log.
 
 | Scene | What to run | Expected result |
 |---|---|---|
-| 1: collect | `python3 openclaw/scripts/maester-collect.py --out snapshot.json` | Prints how many secrets were redacted |
-| 1: zero network | Create the offline sandbox with `openclaw/policies/occfg-offline.yaml`, upload the pack and snapshot, run `Invoke-Maester -Pack OCCFG` | A blocked Graph request, then 11 results |
-| 2: MCP audit | `pwsh -File openclaw/scripts/run-ocmcp.ps1 -Scenario demo -Detail` (or the pack agent, once its skill exists) | 1005, 1008 and 1009 fail for the seeded bad identities |
+| 1: zero network | `bash openclaw/skills/maester-run/scripts/demo-egress.sh occfg` | Every request is BLOCKED (no egress) |
+| 1 and 2: both packs | `python3 -I openclaw/skills/maester-run/scripts/maester_run.py --pack both --config mixed --identities demo --interactive` (or ask the pack agent in chat) | Maester's live console renders inside each sandbox; a summary and two report paths print |
 | 3: Lokka | Pack agent chat: read the organisation, then try to create an application | Read succeeds; write returns `policy_denied` |
-| 4: prover | `openshell-prover check --boundary ... ` on the good policy, then on `candidate-bad-*.yaml` | `within_boundary`, then `exceeds_boundary` with a counterexample |
+| 3b: policy answer | `bash openclaw/skills/maester-run/scripts/demo-egress.sh ocmcp` | GET returns 200; POST and PATCH return `policy_denied` |
+| 4: prover | `openshell-prover check --boundary openclaw/policies/boundary-readonly-graph-arm.yaml openclaw/policies/ocmcp-graph-arm-readonly.yaml`, then the same with `candidate-bad-arm-readwrite.yaml` | `within_boundary`, then `exceeds_boundary` with a counterexample |
 | 5: report | Open the generated HTML report; show the install command | Both packs in the sidebar with a Low risk badge |
 
 ## 6. What must be built before recording
@@ -87,13 +87,13 @@ Run these on agenthost, in this order. Use a terminal at 1080p with a large font
 | Lokka read-only inside OpenShell, driven by the pack agent | Done, but the small model was inconsistent once | Scene 3 |
 | Policy Prover runs | Done | Scene 4 |
 | Maester console and HTML report with both packs | Done | Scenes 1, 2 and 5 |
-| `maester-run` skill so the agent can start an audit from chat | Not started | Scene 2 (otherwise run the script) |
+| `maester-run` tool and skill so the agent can start an audit from chat | **Done.** Sonnet 5.5 on the Anthropic CLI runs it; the agent has only the audit and Lokka tools | Scene 2 |
 | Weekly automation with a drift message | Not started (Maester already shows drift in the console) | Extended cut |
 | Throwaway OpenClaw profile as the config target | Not started (synthetic snapshots are used) | Scene 1 realism |
 | Remaining OCMCP tests (1001 to 1004, 1006, 1007) | Not started | Extended cut |
 | Microsoft MCP Server for IT Admins in the pack agent | Planned for D4 when the repo is public | Optional scene |
 
-**Fallbacks.** If the small model declines the Lokka call on camera, run the scripted probe (`mcp-probe.py`) or switch the pack agent to a stronger model for the take. Record the Lokka scene last, with two attempts.
+**Fallbacks.** The pack agent now runs on Sonnet 5.5, which should not decline the Lokka call as the small model once did. If it does, run the scripted probe (`mcp-probe.py`). Record the Lokka scene last, with two attempts.
 
 ## 7. Recording checklist and safety
 
@@ -110,6 +110,6 @@ Run these on agenthost, in this order. Use a terminal at 1080p with a large font
 - **How it works:** the loop (OpenClaw runs Maester, Maester checks OpenClaw) and the sandbox, with the architecture diagram.
 - **Demo:** the video.
 - **Track:** Workshop Wonders, and the North Pole Security award.
-- **OpenShell feedback** (also for the survey): the installer needs root and v0.1.13 has no Docker driver artifact; a zero-network policy must still list `/proc`, `/dev/urandom` and `/dev/null` or .NET fails to start; sandbox names are limited to 19 characters; `--upload` cannot be combined with a command and nests directories; the plugin's policy setting is global per plugin; exec on the `claude-cli` runtime is not sandboxed; `autoProviders` defaults to true; the prover and the `policy_denied` messages are excellent.
+- **OpenShell feedback** (also for the survey): the installer needs root and v0.1.13 has no Docker driver artifact; a zero-network policy must still list `/proc`, `/dev/urandom` and `/dev/null` or .NET fails to start; sandbox names are limited to 19 characters; `--upload` cannot be combined with a command and nests directories; the plugin's policy setting is global per plugin; a sandboxed agent on the `claude-cli` runtime is not actually confined (exec is not routed, host files were readable, skills are advertised at unreadable sandbox paths); `autoProviders` defaults to true; the prover and the `policy_denied` messages are excellent.
 - **Setup:** repo link, the two install commands, the sandbox image build.
 - **Disclosure:** Maester, Lokka (proprietary, free to use, not bundled), `aigov` and the Cloudflare pack for structure, the model providers, and that the work started on 17 Dec.

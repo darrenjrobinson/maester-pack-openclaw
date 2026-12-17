@@ -1,0 +1,60 @@
+# captured: 2026-12-18T09:26:41+11:00
+# host:     agenthost
+# command:  openclaw agent --agent maesterpack (anthropic/claude-sonnet-5-5, Anthropic CLI) -m "Run a Maester audit ... who needs to act"
+
+Loading the Maester audit tool first.
+
+Running both packs against the mixed config and demo identities. This takes about 40 seconds.
+
+# Maester audit: 8 passed, 6 failed, out of 14 tests
+
+I ran both packs against the synthetic `mixed` config and the `demo` identities. Nothing was changed.
+
+| Pack | Passed | Failed |
+|---|---|---|
+| OCCFG (OpenClaw configuration) | 8 of 11 | 3 |
+| OCMCP (Entra and Azure identities) | 0 of 3 | 3 |
+
+## Failed tests, highest severity first
+
+All six failures are High or Medium severity.
+
+**High**
+- **MP.OCCFG.1002, no `dangerouslyAllow` flags.** `gateway.controlUi.dangerouslyAllowHostHeaderOriginFallback` is set.
+- **MP.OCCFG.1004, channels not open to everyone.** `telegram.groupPolicy` is `open`.
+- **MP.OCMCP.1005, Azure identities are least privilege.** The Azure MCP identity holds Contributor at subscription scope. The Lokka identity is fine.
+- **MP.OCMCP.1008, the Lokka app holds no write permissions.** The `openclaw-agent` app declares and has been granted the application permission `Mail.ReadWrite`. The Lokka app itself is read-only.
+- **MP.OCMCP.1009, the Lokka app uses certificate credentials.** `openclaw-agent` has one client secret and no certificate. The Lokka app is certificate-only.
+
+**Medium**
+- **MP.OCCFG.1006, built-in security audit is clean.** The finding is `security.exposure.open_groups_with_elevated`: an open group policy with elevated tools enabled. It is the same root cause as 1004.
+
+## Seeded fixtures
+
+With `demo` identities, the three OCMCP failures are deliberate fixtures, not incidents. These are the `openclaw-agent` app with a client secret and write permission, and the Azure MCP identity holding Contributor. Treat the OCCFG failures as the realistic findings, but note the config is also a synthetic `mixed` example, not your real one.
+
+## Who needs to act
+
+**OpenClaw configuration (you or the gateway owner)**
+1. Remove `gateway.controlUi.dangerouslyAllowHostHeaderOriginFallback`. If the Control UI is reached through a proxy, set the allowed origins explicitly instead.
+2. Change `telegram.groupPolicy` from `open` to an allowlist, or to a pairing-only policy.
+3. If you need elevated tools in groups, limit them to named senders. This should clear 1006 along with 1004.
+4. Re-run the audit to confirm all three clear.
+
+**Entra app registration (an Entra application administrator)**
+1. For `openclaw-agent`, remove `Mail.ReadWrite` from the declared API permissions and revoke the admin consent grant. Replace it with `Mail.Read`, or a scoped permission, if it needs mail access.
+2. For `openclaw-agent`, add a certificate credential, switch the app over to it, then delete the client secret.
+
+**Azure role assignment (a subscription Owner or User Access Administrator)**
+1. Remove Contributor at subscription scope from the Azure MCP identity.
+2. Assign Reader at subscription scope, or a narrower scope. If it needs to change something, grant a role limited to the specific resource group.
+
+## Reports
+
+Each pack wrote its own offline HTML report:
+- OCCFG: `/home/marvin/.local/share/marvin/maester-runs/20261218-092646/occfg/report.html`
+- OCMCP: `/home/marvin/.local/share/marvin/maester-runs/20261218-092646/ocmcp/report.html`
+
+I haven't run `live`. I'll only do that if you ask, because it audits your real configuration.
+
+# exit: 0

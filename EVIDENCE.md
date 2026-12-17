@@ -80,6 +80,14 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - Pack authoring rules learned from validation: only function definitions at the top level of a pack file, and list attributes use parentheses (`Service = ('Graph', 'Azure')`).
 - The packs install through Maester's own flow (`Install-MtPack`, shown as "Adds 11 tests", "Risk: LOW", "no extra Graph scopes") and run with `Invoke-Maester -Pack OCCFG,OCMCP -SkipBuiltIn`, producing a self-contained HTML report, JSON and Markdown (`evidence/day2/11-maester-report-screenshot.png`, from the synthetic mixed snapshot plus the demo tenant identities). Packs appear in the report's menu with their risk badge.
 
+### The maester-run tool and skill (18 Dec)
+- `openclaw/skills/maester-run/` holds the orchestrator (`maester_run.py`), an MCP server with two enumerated-parameter tools (`run_audit`, `last_results`), the in-sandbox runner and a `SKILL.md`. One command runs both packs, each in its own sandbox: `OCCFG` in 10 s with no network, `OCMCP` in 13 s with read-only Graph and ARM against the live tenant. It uploads the pack and inputs, runs Maester inside, downloads the report, deletes the sandbox, and prints a sanitised summary with overall totals and specific failure lines.
+- Maester's full-screen console renders inside the sandbox with `--interactive` (live connections, per-product progress, finished list).
+- The pack agent now runs on **Sonnet 5.5 through the Anthropic CLI**. Asked in plain English to audit OpenClaw and its MCP identities, it called the tool and reported the correct totals (8 passed, 6 failed, of 14), the specific failures (including the Azure MCP identity holding Contributor) and who needs to act (`evidence/day3/01-*`).
+- **Confinement test** (`evidence/day3/02-*`): asked to read a host file and run a shell command, the agent reported it has no such tool. Its tools are `maester__*`, `lokka__*` and `session_status`, and file access is workspace-only.
+- **Findings on the Anthropic CLI runtime:** a sandbox configured on the agent does not confine it (exec is not routed into a sandbox, and before the allow-list the agent read a host file); skills are advertised at sandbox paths it cannot open, so the instructions moved into the agent's `AGENTS.md`. The privileged work therefore lives in an MCP tool whose parameters are enumerated and whose sandboxes it creates itself.
+- Two defects fixed on the way: the first output cut off the failure lines that name the culprit and gave no overall total, so the agent miscounted; and the snapshot was not uploaded into the `OCCFG` sandbox, so all 11 tests errored.
+
 ## Rules we follow
 
 1. Capture at the time, with `evidence/scripts/capture.sh <day> <label> -- <command>`. Do not reconstruct later.

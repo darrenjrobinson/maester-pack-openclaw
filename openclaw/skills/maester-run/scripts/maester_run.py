@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""maester-run: audit OpenClaw and its MCP identities with the two Maester packs, each inside its own OpenShell sandbox.
+
+Only enumerated options are accepted; nothing user-supplied reaches a shell. IDs and secrets come from a private env file and never appear in the output.
+
+  --pack      occfg | ocmcp | both
+  --config    live | good | weak | mixed        (occfg: the OpenClaw snapshot; live reads the real config, the rest are synthetic fixtures)
+  --identities good | demo                      (ocmcp: only the good identities, or the good ones plus the seeded bad examples)
+"""
+import argparse, json, os, re, secrets, shutil, subprocess, sys, tempfile, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
+ENV_FILE = os.environ.get("MAESTER_ENV_FILE", os.path.expanduser("~/.openclaw/secrets/maester-pack/tenant.env"))
+RUNS = os.path.expanduser("~/.local/share/marvin/maester-runs")
+IMAGE = os.environ.get("MAESTER_SANDBOX_IMAGE", "maester-pack-sandbox:0.2.0")
+UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+PATH = os.path.expanduser("~/.local/bin") + ":/usr/local/bin:/usr/bin:/bin"
+
+def clean(s): return UUID.sub("<id>", s)
+
+def load_env():
+    env = {}
+    for line in open(ENV_FILE):
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line: continue
+        k, v = line.split("=", 1); env[k] = os.path.expandvars(v)
+    return env
+
+def sh(cmd, env=None, timeout=300, check=True):
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env={**os.environ, "PATH": PATH, **(env or {})})
+    if check and r.returncode != 0:
+        raise RuntimeError(clean((r.stderr or r.stdout).strip().splitlines()[-1] if (r.stderr or r.stdout).strip() else f"{cmd[0]} failed"))
+    return r
+
+def run_pack(pack, outdir, cfg, env, interactive=False):
+    name = f"mr-{pack}-{secrets.randbelow(100000):05d}"[:19]          # sandbox names are limited to 19 characters
+    work = tempfile.mkdtemp(prefix="mr-", dir=outdir); os.chmod(work, 0o700)
+    policy = os.path.join(REPO, "openclaw/policies", "occfg-offline.yaml" if pack == "occfg" else "ocmcp-graph-arm-readonly.yaml")
+    ups = [f"{os.path.join(REPO, 'packs', 'config' if pack == 'occfg' else 'mcp')}:/sandbox/pack",
+           f"{os.path.join(HERE, 'in-sandbox.ps1')}:/sandbox/in-sandbox.ps1"]
+    envfrom, proc_env = [], {}
+    if pack == "occfg":
+        snap = os.path.join(work, "snapshot.json")
+        if cfg["config"] == "live":
+            sh(["python3", "-I", os.path.join(REPO, "openclaw/scripts/maester-collect.py"), "--out", snap])
+        else:
+            shutil.copy(os.path.join(REPO, "openclaw/fixtures", f"snapshot-{cfg['config']}.json"), snap)
+        settings = {"OpenClaw.SnapshotPath": "/sandbox/snapshot.json"}
+        ups.append(f"{snap}:/sandbox/snapshot.json")
+    else:
+        lokka, azmcp, bad = env["MAESTER_LOKKA_APP_ID"], env["MAESTER_AZUREMCP_APP_ID"], env["MAESTER_BADAPP_APP_ID"]
+        graph = [lokka] + ([bad] if cfg["identities"] == "demo" else [])
+        azure = [lokka] + ([azmcp] if cfg["identities"] == "demo" else [])
+        settings = {"OpenClawMcp.GraphMcpAppIds": graph, "OpenClawMcp.AzureIdentityAppIds": azure,
+                    "OpenClawMcp.AzureSubscriptionIds": [env["MAESTER_AZURE_SUBSCRIPTION_ID"]]}
+        ups += [f"{env['MAESTER_CERT_PEM']}:/sandbox/cred/cert.pem", f"{env['MAESTER_KEY_PEM']}:/sandbox/cred/key.pem", f"{env['MAESTER_PFX_PATH']}:/sandbox/cred/cert.pfx"]
+        proc_env = {"MAESTER_TENANT_ID": env["MAESTER_TENANT_ID"], "MAESTER_CLIENT_ID": env["MAESTER_CLIENT_ID"], "MAESTER_PFX_PASSWORD": env["MAESTER_PFX_PASSWORD"]}
+        envfrom = ["--env-from", "MAESTER_TENANT_ID", "--env-from", "MAESTER_CLIENT_ID", "--env-from", "MAESTER_PFX_PASSWORD"]
+    cfgfile = os.path.join(work, "maester-config.json")
+    json.dump({"GlobalSettings": settings}, open(cfgfile, "w")); os.chmod(cfgfile, 0o600)
+    ups.append(f"{cfgfile}:/sandbox/maester-config.json")
+    t0 = time.time(); created = False
+    try:
+        cmd = ["openshell", "sandbox", "create", "--name", name, "--from", IMAGE, "--policy", policy, "--no-tty", "--detach", "--no-git-ignore"]
+        for u in ups: cmd += ["--upload", u]
+        sh(cmd + envfrom, env=proc_env, timeout=240); created = True
+        xe = ["--env", "HOME=/sandbox", "--env", "MAESTER_DISABLE_TELEMETRY=1"]
+        for k, v in proc_env.items():
+            if k != "MAESTER_PFX_PASSWORD": xe += ["--env", f"{k}={v}"]
+        if pack == "ocmcp": xe += ["--env", f"MAESTER_PFX_PASSWORD={proc_env['MAESTER_PFX_PASSWORD']}"]
+        if interactive:   # give Maester a real terminal inside the sandbox so its live console dashboard renders
+            xe = ["--tty"] + xe + ["--env", "TERM=" + os.environ.get("TERM", "xterm-256color")]
+            r = subprocess.run(["openshell", "sandbox", "exec", "-n", name, "--no-login-shell"] + xe + ["--", "pwsh", "-NoProfile", "-File", "/sandbox/in-sandbox.ps1", "-Pack", pack, "-Interactive"], timeout=600, env={**os.environ, "PATH": PATH})
+            r.stdout = r.stderr = ""
+        else:
+            r = sh(["openshell", "sandbox", "exec", "-n", name, "--no-login-shell"] + xe + ["--", "pwsh", "-NoProfile", "-File", "/sandbox/in-sandbox.ps1", "-Pack", pack], timeout=600, check=False)
+        dest = os.path.join(outdir, pack); os.makedirs(dest, exist_ok=True)
+        sh(["openshell", "sandbox", "download", name, "/sandbox/work", dest], timeout=120, check=False)
+        return {"pack": pack, "seconds": round(time.time() - t0, 1), "sandbox_policy": os.path.basename(policy), "dest": dest, "log": clean((r.stdout + r.stderr).strip()[-400:])}
+    finally:
+        if created: subprocess.run(["openshell", "sandbox", "delete", name], capture_output=True, env={**os.environ, "PATH": PATH})
+        shutil.rmtree(work, ignore_errors=True)               # the staged snapshot, config and nothing else; credentials stay in the sandbox that is now deleted
+
+def summarise(info):
+    base = info["dest"]
+    for root, _, files in os.walk(base):
+        if "results.json" in files:
+            res = json.load(open(os.path.join(root, "results.json"))); report = os.path.join(root, "report.html"); break
+    else:
+        return {**info, "error": "no results were produced", "tests": []}
+    def lines_of(t):
+        raw = (t.get("ResultDetail") or {}).get("TestResult", "")
+        ls = [clean(re.sub(r"\s+", " ", l)).strip() for l in raw.splitlines() if l.strip()]
+        bullets = [re.sub(r"^[-*]\s*", "", l) for l in ls if l[:1] in "-*" or l.startswith("- ")]
+        return (bullets or ls[:2])[:8]
+    tests = [{"id": t["Id"], "title": t["Title"], "severity": t.get("Severity"), "result": t["Result"], "lines": lines_of(t)} for t in res["Tests"]]
+    counts = {k: sum(1 for t in tests if t["result"] == k) for k in ("Passed", "Failed", "Skipped", "NotRun", "Investigate", "Error")}
+    return {**info, "counts": counts, "tests": tests, "report": report if os.path.exists(report) else None}
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pack", choices=["occfg", "ocmcp", "both"], default="both")
+    ap.add_argument("--config", choices=["live", "good", "weak", "mixed"], default="mixed")
+    ap.add_argument("--identities", choices=["good", "demo"], default="demo")
+    ap.add_argument("--interactive", action="store_true", help="show Maester's live console inside the sandbox (needs a terminal)")
+    ap.add_argument("--last", action="store_true", help="print the most recent run instead of starting one")
+    a = ap.parse_args()
+    if a.last:
+        try: latest = open(os.path.join(RUNS, "latest")).read().strip(); d = json.load(open(os.path.join(latest, "summary.json")))
+        except Exception: print("No earlier run found. Start one with run_audit."); return
+        print(render(d["run"], d["results"], argparse.Namespace(config="(see run)", identities="(see run)"))); return
+    env = load_env(); os.makedirs(RUNS, mode=0o700, exist_ok=True)
+    outdir = os.path.join(RUNS, time.strftime("%Y%m%d-%H%M%S")); os.makedirs(outdir, mode=0o700)
+    results = []
+    for pack in (["occfg", "ocmcp"] if a.pack == "both" else [a.pack]):
+        try: results.append(summarise(run_pack(pack, outdir, {"config": a.config, "identities": a.identities}, env, a.interactive)))
+        except Exception as e: results.append({"pack": pack, "error": clean(str(e)), "tests": []})
+    json.dump({"run": os.path.basename(outdir), "results": results}, open(os.path.join(outdir, "summary.json"), "w"), indent=1)
+    open(os.path.join(RUNS, "latest"), "w").write(outdir)
+    print(render(os.path.basename(outdir), results, a))
+
+def render(run, results, a):
+    tot = {"Passed": 0, "Failed": 0, "Skipped": 0, "Investigate": 0, "Error": 0}
+    for r in results:
+        for k in tot: tot[k] += r.get("counts", {}).get(k, 0)
+    n = sum(tot.values())
+    out = [f"Maester run {run}  (OpenClaw config: {a.config}; MCP identities: {a.identities})",
+           f"TOTAL: {tot['Passed']} passed, {tot['Failed']} failed, {tot['Skipped']} skipped, {tot['Investigate']} to investigate, {tot['Error']} errors, out of {n} tests across {len(results)} pack(s)."]
+    for r in results:
+        label = "OCCFG, OpenClaw configuration, zero-network sandbox" if r["pack"] == "occfg" else "OCMCP, Entra and Azure identities, read-only Graph and ARM sandbox"
+        if r.get("error"): out.append(f"\n{label}\n  ERROR: {r['error']}"); continue
+        c = r["counts"]; total = sum(c.values())
+        out.append(f"\n{label}  ({r['seconds']}s)\n  {c['Passed']} of {total} passed, {c['Failed']} failed, {c['Skipped']} skipped, {c['Investigate']} to investigate, {c['Error']} errors")
+        for t in r["tests"]:
+            if t["result"] in ("Failed", "Error", "Investigate"):
+                out.append(f"  - {t['result'].upper()} {t['id']} [{t['severity']}] {t['title']}")
+                for l in t["lines"]: out.append(f"      * {l[:200]}")
+        if r.get("report"): out.append(f"  report: {r['report']}")
+    return "\n".join(out)
+
+main()
