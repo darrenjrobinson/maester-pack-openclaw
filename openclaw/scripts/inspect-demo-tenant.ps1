@@ -3,7 +3,7 @@
 Read-only inventory of the demo apps and the Azure role assignments, with sanitised output (names only, no IDs).
 .NOTES
 Needs MAESTER_TENANT_ID, MAESTER_CLIENT_ID, MAESTER_CERT_PEM, MAESTER_KEY_PEM, MAESTER_PFX_PATH, MAESTER_PFX_PASSWORD,
-MAESTER_AZURE_SUBSCRIPTION_ID and the app IDs MAESTER_LOKKA_APP_ID, MAESTER_AZUREMCP_APP_ID, MAESTER_MSMCP_APP_ID.
+MAESTER_AZURE_SUBSCRIPTION_ID and the app IDs MAESTER_LOKKA_APP_ID, MAESTER_AZUREMCP_APP_ID, MAESTER_MSMCP_APP_ID, MAESTER_DEMOMCP_APP_ID.
 Every Graph read follows paging: a page holds 100 service principals by default, and a script that stops at page one misses objects.
 #>
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
@@ -14,25 +14,44 @@ Connect-MgGraph -TenantId $env:MAESTER_TENANT_ID -ClientId $env:MAESTER_CLIENT_I
 $graph = (Get-All 'v1.0/servicePrincipals?$filter=appId eq ''00000003-0000-0000-c000-000000000000''&$select=id,appRoles,oauth2PermissionScopes') | Select-Object -First 1
 $rn = @{}; $graph.appRoles | ForEach-Object { $rn[$_.id] = $_.value }
 $sn = @{}; $graph.oauth2PermissionScopes | ForEach-Object { $sn[$_.id] = $_.value }
-$role = @{ $env:MAESTER_CLIENT_ID = 'Maester pack (read-only)'; $env:MAESTER_LOKKA_APP_ID = 'Lokka (good example)'; $env:MAESTER_AZUREMCP_APP_ID = 'Azure MCP'; $env:MAESTER_MSMCP_APP_ID = 'Microsoft MCP client' }
-$apps = Get-All 'v1.0/applications?$select=id,appId,displayName,signInAudience,passwordCredentials,keyCredentials,requiredResourceAccess,publicClient,web&$top=999'
-$sps  = Get-All 'v1.0/servicePrincipals?$select=id,appId,displayName&$top=999'
+$role = @{ $env:MAESTER_CLIENT_ID = 'Maester pack (read-only)'; $env:MAESTER_LOKKA_APP_ID = 'Lokka (good example)'; $env:MAESTER_AZUREMCP_APP_ID = 'Azure MCP'; $env:MAESTER_MSMCP_APP_ID = 'Microsoft MCP client'; $env:MAESTER_DEMOMCP_APP_ID = 'Demo MCP resource' }
+$apps = Get-All 'v1.0/applications?$select=id,appId,displayName,signInAudience,passwordCredentials,keyCredentials,requiredResourceAccess,publicClient,web,api,identifierUris&$top=999'
+$sps  = Get-All 'v1.0/servicePrincipals?$select=id,appId,displayName,appRoleAssignmentRequired&$top=999'
 "Service principals in tenant (all pages): $($sps.Count)"
 $names = @{}; $sps | ForEach-Object { $names[$_.id] = $_.displayName }
 foreach ($a in $apps | Where-Object { $role.ContainsKey($_.appId) -or $_.displayName -eq 'openclaw-agent' }) {
     $label = if ($role.ContainsKey($a.appId)) { $role[$a.appId] } else { 'BAD EXAMPLE' }
     "=== [$label] $($a.displayName)"
     "    credentials : secrets=$(@($a.passwordCredentials).Count) certificates=$(@($a.keyCredentials).Count)"
+    if ($a.api.oauth2PermissionScopes.Count -gt 0 -or $a.identifierUris.Count -gt 0) {
+        "    exposes API : uri=[$((($a.identifierUris) -join ', ') -replace '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}','<id>')] scopes=[$((($a.api.oauth2PermissionScopes | ForEach-Object { $_.value }) -join ', '))] audience=$($a.signInAudience)"
+    }
     "    redirects   : public=[$(($a.publicClient.redirectUris) -join ', ')] web=[$(($a.web.redirectUris) -join ', ')]"
     $req = foreach ($rr in $a.requiredResourceAccess) { foreach ($ra in $rr.resourceAccess) { $t = if ($ra.type -eq 'Role') { 'App' } else { 'Deleg' }; $n = if ($ra.type -eq 'Role') { $rn[$ra.id] } else { $sn[$ra.id] }; "${t}:$n" } }
     "    declared    : $((($req | Sort-Object) -join ', '))"
     $sp = $sps | Where-Object appId -eq $a.appId | Select-Object -First 1
     if (-not $sp) { "    service principal: none"; continue }
+    "    assignment required : $($sp.appRoleAssignmentRequired)"
     $g = Get-All "v1.0/servicePrincipals/$($sp.id)/appRoleAssignments"
     "    granted app roles : $(((@($g) | ForEach-Object { $rn[$_.appRoleId] }) | Sort-Object) -join ', ')"
     $d = Get-All "v1.0/oauth2PermissionGrants?`$filter=clientId eq '$($sp.id)'"
     "    granted delegated : $((@($d) | ForEach-Object { $_.scope.Trim() }) -join ' | ')"
     "    directory roles   : $(@(Get-All "v1.0/servicePrincipals/$($sp.id)/memberOf").Count)"
+}
+
+"=== Tenant protection"
+"Security Defaults enabled: $((Invoke-MgGraphRequest -Uri 'v1.0/policies/identitySecurityDefaultsEnforcementPolicy').isEnabled)"
+$pol = Get-All 'v1.0/identity/conditionalAccess/policies'
+"Conditional Access policies: $($pol.Count)"
+$spName = @{}; $sps | ForEach-Object { $spName[$_.appId] = $_.displayName }
+foreach ($x in $pol) {
+    $apps = $x.conditions.applications.includeApplications | ForEach-Object { if ($_ -in 'All','None','Office365') { $_ } elseif ($spName.ContainsKey($_)) { $spName[$_] } else { '(app not resolved)' } }
+    $inc  = @(); if ($x.conditions.users.includeUsers) { $inc += ($x.conditions.users.includeUsers | ForEach-Object { if ($_ -in 'All','None','GuestsOrExternalUsers') { $_ } else { 'user' } }) }
+    if ($x.conditions.users.includeRoles) { $inc += "roles($(@($x.conditions.users.includeRoles).Count))" }
+    $exc  = @($x.conditions.users.excludeUsers).Count
+    "  [{0}] state={1}" -f $x.displayName, $x.state
+    "      users include: $($inc -join ', ') | exclude: $exc user(s) | apps: $($apps -join ', ')"
+    "      grant: $((@($x.grantControls.builtInControls) -join ', ')) ($($x.grantControls.operator))"
 }
 Disconnect-MgGraph | Out-Null
 Disable-AzContextAutosave -Scope Process | Out-Null
