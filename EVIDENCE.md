@@ -45,6 +45,11 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - **Finding:** the plugin refused the policy file until the policy directory was not group-writable ("not operator-owned: parent directory is writable by another user"). It enforces what its docs say.
 - **Setting to know:** `autoProviders` defaults to true, which lets OpenShell build credential providers from credentials the Gateway process holds. It is set to false for the pack agent.
 
+### Demo tenant seeded (17 Dec)
+- The repo owner created the demo identities (`evidence/day2/04-demo-tenant-seed-state.txt`, names only, produced by `openclaw/scripts/inspect-demo-tenant.ps1`): a good Lokka app (certificate only, four read-only Graph roles), a bad example app (`openclaw-agent`: one client secret, `Mail.ReadWrite` granted), an Azure MCP app (certificate only; it also holds Contributor at subscription scope), and a Microsoft MCP client app (public client, loopback redirect under `publicClient`, no secret, tenant-wide delegated consent including `MCP.Server.Access`).
+- The read-only Maester app can read the subscription's role assignments, and a deliberate write probe (create a resource group) is denied with `403 AuthorizationFailed`.
+- Lesson recorded: a first inspection reported that the bad example app had no service principal. That was a paging bug in the script: Graph returns 100 service principals per page and the tenant has 132. All Graph reads in the packs must page, and tests should check both declared permissions on the app registration and the grants on its service principal.
+
 ## Rules we follow
 
 1. Capture at the time, with `evidence/scripts/capture.sh <day> <label> -- <command>`. Do not reconstruct later.

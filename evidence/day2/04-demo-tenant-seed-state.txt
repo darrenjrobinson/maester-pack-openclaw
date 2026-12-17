@@ -1,0 +1,53 @@
+# captured: 2026-12-17T18:03:54+11:00
+# host:     agenthost
+# command:  pwsh -NoProfile -File openclaw/scripts/inspect-demo-tenant.ps1
+
+Service principals in tenant (all pages): 132
+=== [Lokka (good example)] Lokka (OpenClaw)
+    credentials : secrets=0 certificates=1
+    redirects   : public=[] web=[]
+    declared    : App:Application.Read.All, App:Directory.Read.All, App:Policy.Read.All, App:User.Read.All, Deleg:User.Read
+    granted app roles : Application.Read.All, Directory.Read.All, Policy.Read.All, User.Read.All
+    granted delegated : User.Read
+    directory roles   : 0
+=== [BAD EXAMPLE] openclaw-agent
+    credentials : secrets=1 certificates=0
+    redirects   : public=[] web=[]
+    declared    : App:Mail.ReadWrite, Deleg:User.Read
+    granted app roles : Mail.ReadWrite
+    granted delegated : User.Read
+    directory roles   : 0
+=== [Microsoft MCP client] Microsoft MCP Client (OpenClaw)
+    credentials : secrets=0 certificates=0
+    redirects   : public=[http://127.0.0.1] web=[]
+    declared    : Deleg:Application.Read.All, Deleg:MCP.Server.Access, Deleg:Policy.Read.All, Deleg:User.Read, Deleg:User.Read.All
+    granted app roles : 
+    granted delegated : Application.Read.All MCP.Server.Access Policy.Read.All User.Read User.Read.All
+    directory roles   : 0
+=== [Maester pack (read-only)] Maester OpenClaw Pack
+    credentials : secrets=0 certificates=1
+    redirects   : public=[] web=[]
+    declared    : App:AccessReview.Read.All, App:AgentIdentity.Read.All, App:AgentIdentityBlueprint.Read.All, App:AgentIdentityBlueprintPrincipal.Read.All, App:Application.Read.All, App:AuditLog.Read.All, App:DeviceManagementApps.Read.All, App:DeviceManagementConfiguration.Read.All, App:DeviceManagementManagedDevices.Read.All, App:DeviceManagementRBAC.Read.All, App:DeviceManagementServiceConfig.Read.All, App:Directory.Read.All, App:DirectoryRecommendations.Read.All, App:EntitlementManagement.Read.All, App:IdentityRiskEvent.Read.All, App:IdentityRiskyAgent.Read.All, App:IdentityRiskyServicePrincipal.Read.All, App:IdentityRiskyUser.Read.All, App:NetworkAccess.Read.All, App:OnPremDirectorySynchronization.Read.All, App:OrgSettings-AppsAndServices.Read.All, App:OrgSettings-Forms.Read.All, App:Policy.Read.All, App:Policy.Read.ConditionalAccess, App:Reports.Read.All, App:ReportSettings.Read.All, App:RoleEligibilitySchedule.Read.Directory, App:RoleManagement.Read.All, App:RoleManagementAlert.Read.Directory, App:SecurityEvents.Read.All, App:SecurityIdentitiesHealth.Read.All, App:SecurityIdentitiesSensors.Read.All, App:SharePointTenantSettings.Read.All, App:ThreatHunting.Read.All, App:UserAuthenticationMethod.Read.All, Deleg:User.Read
+    granted app roles : AccessReview.Read.All, AgentIdentity.Read.All, AgentIdentityBlueprint.Read.All, AgentIdentityBlueprintPrincipal.Read.All, Application.Read.All, AuditLog.Read.All, DeviceManagementApps.Read.All, DeviceManagementConfiguration.Read.All, DeviceManagementManagedDevices.Read.All, DeviceManagementRBAC.Read.All, DeviceManagementServiceConfig.Read.All, Directory.Read.All, DirectoryRecommendations.Read.All, EntitlementManagement.Read.All, IdentityRiskEvent.Read.All, IdentityRiskyAgent.Read.All, IdentityRiskyServicePrincipal.Read.All, IdentityRiskyUser.Read.All, NetworkAccess.Read.All, OnPremDirectorySynchronization.Read.All, OrgSettings-AppsAndServices.Read.All, OrgSettings-Forms.Read.All, Policy.Read.All, Policy.Read.ConditionalAccess, Reports.Read.All, ReportSettings.Read.All, RoleEligibilitySchedule.Read.Directory, RoleManagement.Read.All, RoleManagementAlert.Read.Directory, SecurityEvents.Read.All, SecurityIdentitiesHealth.Read.All, SecurityIdentitiesSensors.Read.All, SharePointTenantSettings.Read.All, ThreatHunting.Read.All, UserAuthenticationMethod.Read.All
+    granted delegated : User.Read
+    directory roles   : 0
+=== [Azure MCP] Azure MCP (OpenClaw)
+    credentials : secrets=0 certificates=1
+    redirects   : public=[] web=[]
+    declared    : Deleg:User.Read
+    granted app roles : 
+    granted delegated : 
+    directory roles   : 0
+=== Azure role assignments visible to the read-only app: 9
+  (other User)                       Owner                              SUBSCRIPTION
+  (other ServicePrincipal)           AcrPull                            single resource/group
+  (other ServicePrincipal)           Storage Table Data Contributor     single resource/group
+  (other ServicePrincipal)           AcrPush                            single resource/group
+  (other ServicePrincipal)           Contributor                        single resource/group
+  Lokka (OpenClaw)                   Reader                             SUBSCRIPTION
+  Azure MCP (OpenClaw)               Reader                             SUBSCRIPTION
+  Azure MCP (OpenClaw)               Contributor                        SUBSCRIPTION
+  Maester OpenClaw Pack              Reader                             SUBSCRIPTION
+Write probe with the read-only app (create a resource group): HTTP 403 AuthorizationFailed
+
+# exit: 0
