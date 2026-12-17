@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-12-17T00:00:00+0000",
+  "openclawVersion": "OpenClaw 2026.12.11 (fixture)",
+  "files": {
+    "config": {
+      "exists": true,
+      "mode": "600",
+      "ownedByCurrentUser": true,
+      "groupReadable": false,
+      "groupWritable": false,
+      "worldReadable": false,
+      "worldWritable": false
+    },
+    "stateDirectory": {
+      "exists": true,
+      "mode": "700",
+      "ownedByCurrentUser": true,
+      "groupReadable": false,
+      "groupWritable": false,
+      "worldReadable": false,
+      "worldWritable": false
+    }
+  },
+  "securityAudit": {
+    "collected": true,
+    "summary": {
+      "critical": 0,
+      "warn": 0,
+      "info": 1
+    },
+    "findings": [
+      {
+        "checkId": "summary.attack_surface",
+        "severity": "info",
+        "title": "Exposure summary"
+      }
+    ]
+  },
+  "redaction": {
+    "inlineSecretsRedacted": 0,
+    "referencesKept": 1,
+    "allowListsSummarised": 0
+  },
+  "config": {
+    "gateway": {
+      "mode": "local",
+      "bind": "loopback",
+      "auth": {
+        "mode": "token",
+        "token": {
+          "source": "env",
+          "provider": "default",
+          "id": "OPENCLAW_TOKEN"
+        }
+      },
+      "tailscale": {
+        "mode": "off"
+      }
+    },
+    "browser": {
+      "extraArgs": [
+        "--disk-cache-size=104857600"
+      ]
+    },
+    "agents": {
+      "defaults": {
+        "sandbox": {
+          "mode": "all",
+          "backend": "openshell"
+        }
+      }
+    }
+  }
+}

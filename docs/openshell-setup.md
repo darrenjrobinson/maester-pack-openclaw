@@ -47,3 +47,9 @@ Raw captures for each step are in `evidence/day1/`.
 - The agent's own sandbox settings are on `agents.entries.<id>.sandbox`. Leaving `agents.defaults.sandbox` unset keeps every other agent unsandboxed.
 - Runtime matters: exec from a `claude-cli` runtime turn is not routed into the sandbox (it resolves to the gateway host and is denied by default). An OpenAI model through the Codex harness routes `exec` to the sandbox as `sandbox_exec`.
 - The first sandbox creation can exceed a short client timeout; once the sandbox is `Ready` later turns are fast.
+
+### Running a pack inside a sandbox (2026-12-17)
+
+- `--upload` cannot be combined with a command, so create the sandbox detached with the uploads, then `openshell sandbox exec`.
+- An uploaded directory keeps its own name: `--upload packs/config:/sandbox/pack` gives `/sandbox/pack/config`, and that is the pack root for `Invoke-MtTest -Path`.
+- Use `--no-git-ignore` when uploading from inside a git work tree, and set `HOME=/sandbox` and `MAESTER_DISABLE_TELEMETRY=1` for the exec.

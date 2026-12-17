@@ -1,0 +1,13 @@
+# captured: 2026-12-17T18:45:38+11:00
+# host:     agenthost
+# command:  pwsh -File openclaw/scripts/run-occfg.ps1 -Snapshot openclaw/fixtures/snapshot-good.json -Detail
+
+MP.OCCFG.1001   Passed    Gateway requires authentication
+      Well done. The gateway requires authentication and is not published publicly.
+      Authentication mode: **token**. Bind: **loopback**. Tailscale: **off**.
+MP.OCCFG.1002   Passed    No dangerouslyAllow flags are set
+      Well done. No configuration key whose name starts with `dangerously` is enabled.
+MP.OCCFG.1003   Passed    Browser sandbox is not disabled
+      Well done. The browser sandbox is not disabled.
+
+# exit: 0

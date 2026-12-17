@@ -58,6 +58,15 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - **Handling note:** tool results include the tenant and app IDs, so any session transcript must be redacted before it is published.
 - Lokka 2.x is proprietary (free to use, EULA permits inspecting it for security review). It is fetched at build time and never redistributed in this repo.
 
+### First real pack tests: OCCFG 1001 to 1003 (17 Dec)
+- `openclaw/scripts/maester-collect.py` builds the redacted snapshot: inline secrets become `<redacted:inline-secret>`, references stay `<reference>`, and personal allow-lists are reduced to a count and a wildcard flag. It runs read-only (`openclaw security audit --json`, never `--fix`). On the real config it redacted 0 inline secrets, kept 3 references and summarised 1 allow-list; the output stays outside the repo.
+- Tests `MP.OCCFG.1001` (gateway authentication), `1002` (no `dangerously*` flags) and `1003` (browser sandbox) read only that snapshot. The pack passes `Test-MtPack` with **Risk: Low**. The scanner first scored it Medium for a dynamic call in a helper; removing it brought it back to Low, which is the scan doing its job.
+- Against synthetic fixtures: the good profile passes all three and the weak profile fails all three with specific reasons (`evidence/day2/09-*`).
+- The pack ran **inside the zero-network OpenShell sandbox** (`evidence/day2/08-*`): a Graph request is blocked, and the weak snapshot fails all three tests, with the pack identified by ID and version.
+- Setting binding works: results show `SnapshotPath` with `Source: Setting`.
+- Defects found while building: an upload nests the directory it is given (`/sandbox/pack/config`), so the pack root is one level deeper; and a helper that invokes a script block by variable raises the pack's risk.
+- On the real config (not saved to the repo): 1001 and 1003 pass and 1002 fails on one `dangerously*` flag. The built-in audit reports 5 critical and 9 warning findings, which suite B will track as drift.
+
 ## Rules we follow
 
 1. Capture at the time, with `evidence/scripts/capture.sh <day> <label> -- <command>`. Do not reconstruct later.

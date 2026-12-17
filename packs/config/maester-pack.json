@@ -20,5 +20,16 @@
     "Modules": []
   },
   "Homepage": "https://github.com/darrenjrobinson/maester-pack-openclaw",
-  "Support": "https://github.com/darrenjrobinson/maester-pack-openclaw/issues"
+  "Support": "https://github.com/darrenjrobinson/maester-pack-openclaw/issues",
+  "Helpers": [
+    "helpers"
+  ],
+  "Settings": {
+    "OpenClaw.SnapshotPath": {
+      "Type": "string",
+      "Default": "",
+      "Sensitive": false,
+      "Description": "Path to the redacted OpenClaw snapshot written by openclaw/scripts/maester-collect.py."
+    }
+  }
 }

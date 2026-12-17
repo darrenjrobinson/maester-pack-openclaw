@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-12-17T00:00:00+0000",
+  "openclawVersion": "OpenClaw 2026.12.11 (fixture)",
+  "files": {
+    "config": {
+      "exists": true,
+      "mode": "600",
+      "ownedByCurrentUser": true,
+      "groupReadable": false,
+      "groupWritable": false,
+      "worldReadable": false,
+      "worldWritable": false
+    },
+    "stateDirectory": {
+      "exists": true,
+      "mode": "700",
+      "ownedByCurrentUser": true,
+      "groupReadable": false,
+      "groupWritable": false,
+      "worldReadable": false,
+      "worldWritable": false
+    }
+  },
+  "securityAudit": {
+    "collected": true,
+    "summary": {
+      "critical": 2,
+      "warn": 1,
+      "info": 0
+    },
+    "findings": [
+      {
+        "checkId": "gateway.auth.none",
+        "severity": "critical",
+        "title": "Gateway has no authentication"
+      },
+      {
+        "checkId": "gateway.tailscale.funnel",
+        "severity": "critical",
+        "title": "Gateway exposed by Tailscale Funnel"
+      },
+      {
+        "checkId": "config.insecure_or_dangerous_flags",
+        "severity": "warn",
+        "title": "Insecure or dangerous config flag enabled"
+      }
+    ]
+  },
+  "redaction": {
+    "inlineSecretsRedacted": 1,
+    "referencesKept": 0,
+    "allowListsSummarised": 0
+  },
+  "config": {
+    "gateway": {
+      "mode": "local",
+      "bind": "lan",
+      "auth": {
+        "mode": "none"
+      },
+      "tailscale": {
+        "mode": "funnel"
+      },
+      "controlUi": {
+        "dangerouslyAllowHostHeaderOriginFallback": true
+      }
+    },
+    "browser": {
+      "noSandbox": true,
+      "extraArgs": [
+        "--no-sandbox",
+        "--disable-gpu"
+      ]
+    },
+    "agents": {
+      "defaults": {
+        "sandbox": {
+          "mode": "off",
+          "docker": {
+            "dangerouslyAllowExternalBindSources": true
+          }
+        }
+      }
+    }
+  }
+}

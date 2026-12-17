@@ -1,0 +1,11 @@
+# captured: 2026-12-17T18:45:29+11:00
+# host:     agenthost
+# command:  openshell sandbox exec -n occfg-run -- pwsh -EncodedCommand <run OCCFG pack on the weak snapshot; policy occfg-offline.yaml>
+
+network check  : BLOCKED (no egress)
+MP.OCCFG.1001   Failed    Gateway requires authentication
+MP.OCCFG.1002   Failed    No dangerouslyAllow flags are set
+MP.OCCFG.1003   Failed    Browser sandbox is not disabled
+pack           : darrenjrobinson.openclaw-config 0.1.0
+
+# exit: 0

@@ -1,0 +1,19 @@
+# captured: 2026-12-17T18:45:41+11:00
+# host:     agenthost
+# command:  pwsh -File openclaw/scripts/run-occfg.ps1 -Snapshot openclaw/fixtures/snapshot-weak.json -Detail
+
+MP.OCCFG.1001   Failed    Gateway requires authentication
+      The gateway is not protected as it should be:
+      - Gateway authentication is 'none' (not set or none): anyone who can reach the gateway can use it.
+      - Tailscale mode is 'funnel': the gateway is published to the public internet.
+      Authentication mode: **none**. Bind: **lan**. Tailscale: **funnel**.
+MP.OCCFG.1002   Failed    No dangerouslyAllow flags are set
+      These flags weaken OpenClaw's safety checks and are enabled:
+      - `gateway.controlUi.dangerouslyAllowHostHeaderOriginFallback`
+      - `agents.defaults.sandbox.docker.dangerouslyAllowExternalBindSources`
+MP.OCCFG.1003   Failed    Browser sandbox is not disabled
+      The browser sandbox is disabled:
+      - `browser.noSandbox` is true.
+      - `browser.extraArgs` contains `--no-sandbox`.
+
+# exit: 0
