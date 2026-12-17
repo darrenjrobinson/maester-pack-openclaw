@@ -1,0 +1,7 @@
+{
+  "GlobalSettings": {
+    "OpenClawMcp.GraphMcpAppIds": ["<application (client) ID of the Lokka app>"],
+    "OpenClawMcp.AzureIdentityAppIds": ["<application (client) ID of the Azure MCP identity>", "<application (client) ID of the Lokka app>"],
+    "OpenClawMcp.AzureSubscriptionIds": []
+  }
+}

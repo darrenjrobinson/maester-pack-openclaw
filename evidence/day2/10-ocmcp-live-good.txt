@@ -1,0 +1,15 @@
+# captured: 2026-12-18T08:31:37+11:00
+# host:     agenthost
+# command:  pwsh -File openclaw/scripts/run-ocmcp.ps1 -Scenario good -Detail  (app-only certificate sign-in to Graph and Azure; IDs removed from the output)
+
+MP.OCMCP.1005   Passed    Azure identities behind the Azure MCP and Lokka are least privilege
+      Well done.
+      - **Lokka (OpenClaw)**: no Owner, Contributor or access-administrator role at subscription scope (1 role assignment(s) read for this identity).
+MP.OCMCP.1008   Passed    The Lokka app holds no write permissions
+      Well done.
+      - **Lokka (OpenClaw)**: read-only. No write permission is declared or granted.
+MP.OCMCP.1009   Passed    The Lokka app uses certificate credentials
+      Well done.
+      - **Lokka (OpenClaw)**: certificate only, no secrets.
+
+# exit: 0

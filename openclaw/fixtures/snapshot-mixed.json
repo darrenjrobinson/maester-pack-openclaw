@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-12-17T00:00:00+0000",
+  "openclawVersion": "OpenClaw 2026.12.11 (fixture)",
+  "files": {
+    "config": {
+      "exists": true,
+      "mode": "600",
+      "ownedByCurrentUser": true,
+      "groupReadable": false,
+      "groupWritable": false,
+      "worldReadable": false,
+      "worldWritable": false
+    },
+    "stateDirectory": {
+      "exists": true,
+      "mode": "700",
+      "ownedByCurrentUser": true,
+      "groupReadable": false,
+      "groupWritable": false,
+      "worldReadable": false,
+      "worldWritable": false
+    }
+  },
+  "securityAudit": {
+    "collected": true,
+    "summary": {
+      "critical": 1,
+      "warn": 2,
+      "info": 1
+    },
+    "findings": [
+      {
+        "checkId": "security.exposure.open_groups_with_elevated",
+        "severity": "critical",
+        "title": "Open group policy with elevated tools enabled"
+      },
+      {
+        "checkId": "config.insecure_or_dangerous_flags",
+        "severity": "warn",
+        "title": "Insecure or dangerous config flag enabled"
+      },
+      {
+        "checkId": "mcp.apps.enabled",
+        "severity": "warn",
+        "title": "MCP Apps UI bridge enabled"
+      },
+      {
+        "checkId": "summary.attack_surface",
+        "severity": "info",
+        "title": "Exposure summary"
+      }
+    ]
+  },
+  "redaction": {
+    "inlineSecretsRedacted": 0,
+    "referencesKept": 1,
+    "allowListsSummarised": 0
+  },
+  "config": {
+    "gateway": {
+      "mode": "local",
+      "bind": "loopback",
+      "auth": {
+        "mode": "token",
+        "token": {
+          "source": "env",
+          "provider": "default",
+          "id": "OPENCLAW_TOKEN"
+        }
+      },
+      "tailscale": {
+        "mode": "off"
+      },
+      "controlUi": {
+        "dangerouslyAllowHostHeaderOriginFallback": true
+      }
+    },
+    "browser": {
+      "extraArgs": [
+        "--disk-cache-size=104857600"
+      ]
+    },
+    "agents": {
+      "defaults": {
+        "sandbox": {
+          "mode": "all",
+          "backend": "openshell"
+        }
+      }
+    },
+    "channels": {
+      "telegram": {
+        "dmPolicy": "pairing",
+        "groupPolicy": "open",
+        "allowFrom": {
+          "count": 1,
+          "hasWildcard": false
+        }
+      }
+    },
+    "mcp": {
+      "servers": {
+        "azure": {
+          "command": "npx",
+          "args": [
+            "-y",
+            "@azure/mcp@4.0.0-beta.11",
+            "server",
+            "start",
+            "--read-only"
+          ]
+        },
+        "lokka": {
+          "command": "/opt/openclaw/lokka-in-openshell.sh",
+          "toolFilter": {
+            "include": [
+              "Lokka-Microsoft",
+              "get-auth-status",
+              "lokka-get-guardrails",
+              "lokka-list-connections"
+            ]
+          }
+        },
+        "microsoft-admin": {
+          "url": "https://mcp.svc.cloud.microsoft/admin",
+          "transport": "streamable-http",
+          "toolFilter": {
+            "include": [
+              "microsoft_graph_suggest_queries",
+              "microsoft_graph_get",
+              "microsoft_graph_list_properties"
+            ]
+          }
+        },
+        "docs": {
+          "url": "https://learn.microsoft.com/api/mcp",
+          "transport": "streamable-http"
+        }
+      }
+    }
+  }
+}

@@ -74,6 +74,12 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - **Bug found and fixed:** the first version of `1005` matched every boolean `true` in the config, because PowerShell's `-eq` coerces types (`$true -eq 'any text'` is true). The real config's result looked wrong against a prediction, which is what exposed it. The shared helper now compares type and value strictly, which also protects `1002`. The weak fixture's `1005` now names exactly the two inline-secret settings.
 - Real config (not saved to the repo): 8 of 11 give a clear answer; the failures are real findings (a `dangerously*` flag, open Telegram group policies, built-in audit criticals).
 
+### First live OCMCP tests: 1005, 1008, 1009 (18 Dec)
+- Run with app-only certificate sign-in to Microsoft Graph and Azure. Good scenario (Lokka only): all three pass. Demo scenario (adds the seeded bad examples): `1008` fails on the bad app for a declared and granted `Mail.ReadWrite`, `1009` fails for a client secret and no certificate, and `1005` fails for **Contributor** at subscription scope on the Azure MCP identity (`evidence/day2/10-*`).
+- **False pass caught and fixed:** `1005` first passed an identity that holds Contributor. `Invoke-MtAzureRequest` returns the raw response wrapper (`{ value: [...] }`), unlike `Invoke-MtGraphRequest`, so the loop saw one object and matched nothing. The helper now unwraps `value`, throws on a paged response, and the test reports Investigate if it read zero role assignments. A test must never pass because it saw nothing.
+- Pack authoring rules learned from validation: only function definitions at the top level of a pack file, and list attributes use parentheses (`Service = ('Graph', 'Azure')`).
+- The packs install through Maester's own flow (`Install-MtPack`, shown as "Adds 11 tests", "Risk: LOW", "no extra Graph scopes") and run with `Invoke-Maester -Pack OCCFG,OCMCP -SkipBuiltIn`, producing a self-contained HTML report, JSON and Markdown (`evidence/day2/11-maester-report-screenshot.png`, from the synthetic mixed snapshot plus the demo tenant identities). Packs appear in the report's menu with their risk badge.
+
 ## Rules we follow
 
 1. Capture at the time, with `evidence/scripts/capture.sh <day> <label> -- <command>`. Do not reconstruct later.
