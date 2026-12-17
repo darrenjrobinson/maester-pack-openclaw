@@ -1,0 +1,13 @@
+# Excerpt transcribed from the session transcript of: agent:maesterpack:explicit:probe-embedded3
+# (model openai/gpt-5.4-mini, run through OpenClaw; the full session is the Agent Session upload candidate)
+# captured: 2026-12-17T17:40 +11:00 on agenthost
+#
+# user       : Use the exec tool once to run this exact command and reply with its raw output only:
+#              id; hostname; pwsh -NoProfile -Command "(Get-Module -ListAvailable Maester).Version.ToString()"
+# tool call  : name=sandbox_exec  host=auto  (the OpenClaw sandbox tool; executed inside the OpenShell sandbox)
+# assistant  : uid=1000(ubuntu) gid=1000(ubuntu) groups=1000(ubuntu),...
+#              e8ed214cb43c            <- a container ID, not the host name (agenthost)
+#              3.0.0                   <- Maester, from the pinned sandbox image
+#
+# Same task on the claude-cli runtime (the Anthropic subscription path) was NOT sandboxed:
+# see 03a-claude-cli-runtime-exec-denied.txt (exec was routed to the gateway host and denied by policy).

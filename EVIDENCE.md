@@ -37,6 +37,14 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - Two defects found and fixed on the way, both worth recording for the OpenShell feedback: a zero-network policy must still list `/proc`, `/dev/urandom` and `/dev/null` or .NET fails to start (`Failed to create CoreCLR, 0x8007000E`, because the baseline paths are only added when the policy has a network rule), and sandbox names are limited to 19 characters.
 - OpenClaw side: the official `@openclaw/openshell-sandbox` plugin installed and was applied without a Gateway restart. Its policy setting is global to every sandbox the plugin manages, so the zero-network `OCCFG` run uses the OpenShell CLI directly with its own `--policy`.
 
+### OpenClaw runs commands inside OpenShell (17 Dec)
+- The pack has its own OpenClaw agent, `maesterpack`, with an OpenShell sandbox set **on that agent only** (`mode: all`, `backend: openshell`). The other agents have no sandbox setting and are unchanged. `openclaw sandbox explain` shows `runtime: sandboxed`, `backend: openshell` (`evidence/day2/03c-*`).
+- A real agent turn ran a command through OpenClaw's sandbox tool and the output came from inside the OpenShell sandbox: a container host name, user `ubuntu`, and Maester `3.0.0` from the pinned image (`evidence/day2/03d-*`, from session `probe-embedded3`).
+- `evidence/day2/03b-*` shows the CLI printing `failed` for that turn. The tool call had succeeded; only the closing message failed, because the `gpt-5.4-mini` model is not in the Codex harness's model list. The result was recovered by the exec continuation (see the transcript).
+- **Finding:** the same task on the `claude-cli` runtime (Anthropic subscription) was not sandboxed. The call was routed to the gateway host and denied by the host exec policy (`evidence/day2/03a-*`). Nothing ran on the host, but sandboxed exec does not work on that runtime, so the pack agent uses an OpenAI model.
+- **Finding:** the plugin refused the policy file until the policy directory was not group-writable ("not operator-owned: parent directory is writable by another user"). It enforces what its docs say.
+- **Setting to know:** `autoProviders` defaults to true, which lets OpenShell build credential providers from credentials the Gateway process holds. It is set to false for the pack agent.
+
 ## Rules we follow
 
 1. Capture at the time, with `evidence/scripts/capture.sh <day> <label> -- <command>`. Do not reconstruct later.

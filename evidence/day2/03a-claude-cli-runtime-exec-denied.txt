@@ -1,0 +1,7 @@
+# captured: 2026-12-17T17:37:38+11:00
+# host:     agenthost
+# command:  openclaw agent --agent maesterpack -m "<run id, hostname and the Maester version via exec>"
+
+exec denied: host=gateway security=deny
+
+# exit: 0

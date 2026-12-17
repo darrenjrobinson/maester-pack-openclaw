@@ -1,0 +1,35 @@
+# captured: 2026-12-17T17:41:11+11:00
+# host:     agenthost
+# command:  bash -c echo "--- openshell sandbox list"; openshell sandbox list; echo; echo "--- openclaw sandbox list"; openclaw sandbox list 2>&1 | head -12; echo; echo "--- effective sandbox"; openclaw sandbox explain --agent maesterpack 2>&1 | sed -n 1,10p
+
+--- openshell sandbox list
+NAME                 CREATED              PHASE
+oc-3akz0bg1vcmev3nn  2026-12-17 06:39:47  Ready
+
+--- openclaw sandbox list
+
+📦 Sandbox Runtimes:
+
+  oc-3akz0bg1vcmev3nn
+    Status:  🟢 running
+    Source:   maester-pack-sandbox:0.1.0 ✓
+    Backend: openshell
+    Age:     1m 57s
+    Idle:    59s
+    Session: agent:maesterpack:workspace:bc0e436c25aaf2518771d9befa4c0588
+
+Total: 1 (1 running)
+
+--- effective sandbox
+Effective sandbox:
+  agentId: maesterpack
+  sessionKey: agent:maesterpack:main
+  mainSessionKey: agent:maesterpack:main
+  runtime: sandboxed
+  mode: all scope: agent
+  workspaceAccess: rw workspaceRoot: /home/marvin/.openclaw/sandboxes
+  effectiveHostWorkspaceRoot: /home/marvin/.openclaw/workspace-maesterpack
+  backend: openshell runtimeWorkdir: /sandbox workspaceSource: agent
+
+
+# exit: 0

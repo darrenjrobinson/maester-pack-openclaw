@@ -1,0 +1,8 @@
+# captured: 2026-12-17T17:40:07+11:00
+# host:     agenthost
+# command:  openclaw agent --agent maesterpack --model openai/gpt-5.4-mini -m "<run id, hostname and the Maester version via exec>"
+
+Model metadata for `gpt-5.4-mini` not found. Defaulting to fallback metadata; this can degrade performance and cause issues.
+failed
+
+# exit: 1

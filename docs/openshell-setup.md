@@ -40,3 +40,10 @@ Raw captures for each step are in `evidence/day1/`.
 - Policies must list the baseline paths .NET needs (`/proc`, `/dev/urandom`, `/dev/null`) even when they have no network rule.
 - `openshell-prover check --boundary <file> <candidate>` proves a policy is contained in a boundary; it returns a counterexample when it is not.
 - `access: read-only` and GET-only rules are method filters, not a guarantee that a GET has no side effect, and a Graph `$batch` POST can carry sub-requests the proxy cannot see. The app registration's own read-only permissions are the second layer.
+
+### OpenClaw agent wiring (2026-12-17)
+
+- Plugin config: `command` (absolute path), `gateway: openshell`, `mode: mirror`, `from: maester-pack-sandbox:0.1.0`, `policy` (a file under `~/.openclaw/openshell/policies`, directory mode 700, file mode 600), `autoProviders: false`, `timeoutSeconds: 180`.
+- The agent's own sandbox settings are on `agents.entries.<id>.sandbox`. Leaving `agents.defaults.sandbox` unset keeps every other agent unsandboxed.
+- Runtime matters: exec from a `claude-cli` runtime turn is not routed into the sandbox (it resolves to the gateway host and is denied by default). An OpenAI model through the Codex harness routes `exec` to the sandbox as `sandbox_exec`.
+- The first sandbox creation can exceed a short client timeout; once the sandbox is `Ready` later turns are fast.
