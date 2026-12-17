@@ -1,0 +1,23 @@
+# captured: 2026-12-17T15:41:14+11:00
+# host:     agenthost
+# command:  bash -c journalctl --user -u openshell-gateway --since "-30min" --no-pager | cut -c1-200 | grep -m1 -B2 -A14 "driver binary openshell-driver-docker"
+
+Dec 17 15:38:10 agenthost openshell-gateway[101396]: 2026-12-17T04:38:10.758254Z  INFO openshell_server: gateway-minted sandbox JWT enabled gateway_id=openshell
+Dec 17 15:38:10 agenthost openshell-gateway[101396]: 2026-12-17T04:38:10.758311Z  INFO openshell_server::persistence::sqlite: sizing SQLite connection pool max_connections=5
+Dec 17 15:38:10 agenthost openshell-gateway[101396]: Error:   × configuration error: compute driver binary openshell-driver-docker not
+Dec 17 15:38:10 agenthost openshell-gateway[101396]:   │ found (searched '/home/marvin/.local/share/openshell/libexec/openshell-
+Dec 17 15:38:10 agenthost openshell-gateway[101396]:   │ driver-docker', '/home/marvin/.local/share/openshell/libexec/openshell/
+Dec 17 15:38:10 agenthost openshell-gateway[101396]:   │ openshell-driver-docker', '/home/marvin/.local/libexec/openshell/
+Dec 17 15:38:10 agenthost openshell-gateway[101396]:   │ openshell-driver-docker', '/usr/libexec/openshell/openshell-driver-
+Dec 17 15:38:10 agenthost openshell-gateway[101396]:   │ docker', '/usr/local/libexec/openshell/openshell-driver-docker', '/usr/
+Dec 17 15:38:10 agenthost openshell-gateway[101396]:   │ local/libexec/openshell-driver-docker', '/home/marvin/.local/share/
+Dec 17 15:38:10 agenthost openshell-gateway[101396]:   │ openshell/bin/openshell-driver-docker'); set driver_dir in
+Dec 17 15:38:10 agenthost openshell-gateway[101396]:   │ [openshell.gateway], install it in a conventional libexec path such as
+Dec 17 15:38:10 agenthost openshell-gateway[101396]:   │ ~/.local/libexec/openshell, /usr/libexec/openshell, or /usr/local/
+Dec 17 15:38:10 agenthost openshell-gateway[101396]:   │ libexec{,/openshell}, or place it next to the gateway binary
+Dec 17 15:38:10 agenthost systemd[2415]: openshell-gateway.service: Main process exited, code=exited, status=1/FAILURE
+Dec 17 15:38:10 agenthost systemd[2415]: openshell-gateway.service: Failed with result 'exit-code'.
+Dec 17 15:38:16 agenthost systemd[2415]: openshell-gateway.service: Scheduled restart job, restart counter is at 1.
+Dec 17 15:38:16 agenthost systemd[2415]: Started openshell-gateway.service - NVIDIA OpenShell gateway (user service, Docker compute driver, mTLS).
+
+# exit: 0

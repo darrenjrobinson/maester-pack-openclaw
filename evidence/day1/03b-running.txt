@@ -1,0 +1,12 @@
+# captured: 2026-12-17T15:41:14+11:00
+# host:     agenthost
+# command:  bash -c journalctl --user -u openshell-gateway --since "-6min" --no-pager | cut -c1-220 | grep -E "Using compute driver|Compute driver connected|Gateway listener bound|mTLS user authentication|Starting OpenShell server" | tail -6
+
+Dec 17 15:39:29 agenthost openshell-gateway[103912]: 2026-12-17T04:39:29.640941Z  INFO openshell_server::cli: Starting OpenShell server bind=127.0.0.1:17670
+Dec 17 15:39:33 agenthost openshell-gateway[104110]: 2026-12-17T04:39:33.720993Z  INFO openshell_server::cli: mTLS user authentication enabled
+Dec 17 15:39:33 agenthost openshell-gateway[104110]: 2026-12-17T04:39:33.721006Z  INFO openshell_server::cli: Starting OpenShell server bind=127.0.0.1:17670
+Dec 17 15:39:33 agenthost openshell-gateway[104110]: 2026-12-17T04:39:33.759693Z  INFO openshell_server: Using compute driver driver=docker
+Dec 17 15:39:57 agenthost openshell-gateway[104110]: 2026-12-17T04:39:57.685739Z  INFO driver.initialize{otel.name="driver.initialize" driver.name=docker}: openshell_server::compute: Compute driver connected configured_d
+Dec 17 15:39:57 agenthost openshell-gateway[104110]: 2026-12-17T04:39:57.712954Z  INFO openshell_server::gateway_listener: Gateway listener bound address=127.0.0.1:17670
+
+# exit: 0

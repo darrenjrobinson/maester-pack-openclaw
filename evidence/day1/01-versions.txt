@@ -1,0 +1,12 @@
+# captured: 2026-12-17T15:40:50+11:00
+# host:     agenthost
+# command:  bash -c openshell --version; ~/.local/share/openshell/bin/openshell-gateway --version; ls -l ~/.local/libexec/openshell/; docker --version; pwsh --version
+
+openshell 0.1.12
+openshell-gateway 0.1.12
+total 18664
+-rwxr-xr-x 1 marvin marvin 19108824 Dec 17 15:39 openshell-driver-docker
+Docker version 29.10.0, build fdd4b8e
+PowerShell 7.7.1
+
+# exit: 0

@@ -1,0 +1,13 @@
+# captured: 2026-12-17T15:40:51+11:00
+# host:     agenthost
+# command:  openshell status
+
+Server Status
+
+  Gateway: openshell
+  Server: https://127.0.0.1:17670
+  Status: Connected
+  Authentication: Authenticated (mTLS transport)
+  Version: 0.1.12
+
+# exit: 0

@@ -1,0 +1,29 @@
+# Evidence: OpenClaw is doing the work
+
+Challenge rule: OpenClaw must perform a meaningful part of the project (tools, state or context, coordinating steps, executing a workflow). Each claim below points at a file in this repo. A day is not finished until its entry is filled in.
+
+## Claim to proof map
+
+| Claim | Proof | Status |
+|---|---|---|
+| Tools: skills call `pwsh`/Maester | `evidence/day*/` transcripts and video | Pending (Day 2+) |
+| State: each run is compared with the previous | stored result files and `maester-diff` output | Pending (Day 4) |
+| Coordination: run, diff, triage in one chain | automation run record | Pending (Day 5) |
+| Workflow: scheduled run without a human | `openclaw cron runs` output | Pending (Day 5) |
+| OpenShell enforces read-only tenant access | policy file and denied-write capture | Pending (Day 2/5) |
+| OpenShell installed and running | `evidence/day1/` | Done 2026-12-17 |
+
+## Daily log
+
+### Day 1: Thu 17 Dec
+- OpenShell v0.1.12 installed with no root (CLI, gateway, Docker driver, prover) as a systemd user service with mTLS. Setup notes: `docs/openshell-setup.md`.
+- Proof: `evidence/day1/01` to `05` (versions, unit, failure then success in the journal, status, a real sandbox run).
+- Decisions: v0.1.12 not v0.1.13 (no Docker driver artifact in 0.1.13). OpenClaw config untouched; the pack gets its own agent.
+- Not yet shown on video: the OpenClaw side. OpenShell is running, but OpenClaw is not using it until the plugin is configured (Day 2).
+
+## Rules we follow
+
+1. Capture at the time, with `evidence/scripts/capture.sh <day> <label> -- <command>`. Do not reconstruct later.
+2. No secrets: no keys, tokens, certificates or tenant IDs. Run the scan before every commit: `grep -rniE 'bearer |PRIVATE KEY|secret|token|password' evidence`.
+3. Commits are authored as the repo owner, with no extra trailers.
+4. The session transcript is curated before it is uploaded to DEV.

@@ -1,0 +1,27 @@
+# captured: 2026-12-17T15:40:51+11:00
+# host:     agenthost
+# command:  cat /home/marvin/.config/systemd/user/openshell-gateway.service
+
+# Adapted from the packaged unit (openshell 0.1.12 deb) for a no-root, per-user install.
+[Unit]
+Description=OpenShell Gateway (user install, Docker driver, mTLS)
+Documentation=https://github.com/ai-openshell/openshell
+After=default.target docker.service
+
+[Service]
+Type=simple
+Environment=OPENSHELL_LOCAL_TLS_DIR=%h/.local/state/openshell/tls
+Environment=OPENSHELL_COMPUTE_DRIVER=docker
+Environment=OPENSHELL_DOCKER_SUPERVISOR_BIN=%h/.local/share/openshell/bin/openshell-sandbox
+Environment=OPENSHELL_DB_URL=sqlite:%h/.local/state/openshell/openshell.db
+ExecStartPre=%h/.local/share/openshell/bin/openshell-gateway config preflight
+ExecStartPre=%h/.local/share/openshell/bin/openshell-gateway generate-certs --output-dir ${OPENSHELL_LOCAL_TLS_DIR} --server-san host.openshell.internal
+ExecStart=%h/.local/share/openshell/bin/openshell-gateway
+Restart=on-failure
+RestartSec=5s
+UMask=0077
+
+[Install]
+WantedBy=default.target
+
+# exit: 0

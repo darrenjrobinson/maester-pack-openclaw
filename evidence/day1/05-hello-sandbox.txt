@@ -1,0 +1,18 @@
+# captured: 2026-12-17T15:40:51+11:00
+# host:     agenthost
+# command:  openshell sandbox create --name evidence-hello --no-keep -- sh -c echo "hello from inside OpenShell"; id; hostname
+
+
+Created sandbox: evidence-hello
+
+  [0.0s] Requesting compute...
+[0.0s] Sandbox allocated
+[0.0s] Pulling image nvcr.io/nvidia/base/ubuntu:24.04
+[0.0s] Image already present
+[0.2s] Starting sandbox Container created
+hello from inside OpenShell
+uid=1000(ubuntu) gid=1000(ubuntu) groups=1000(ubuntu)
+990f94687081
+✓ Deleted sandbox evidence-hello
+
+# exit: 0
