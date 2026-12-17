@@ -1,0 +1,48 @@
+# captured: 2026-12-17T17:25:27+11:00
+# host:     agenthost
+# command:  pwsh -NoProfile -File openclaw/scripts/connect-demo.ps1
+
+Connected      : True
+AuthType       : AppOnly
+Credential     : ClientCertificate
+Granted roles  : 35
+  AccessReview.Read.All
+  AgentIdentity.Read.All
+  AgentIdentityBlueprint.Read.All
+  AgentIdentityBlueprintPrincipal.Read.All
+  Application.Read.All
+  AuditLog.Read.All
+  DeviceManagementApps.Read.All
+  DeviceManagementConfiguration.Read.All
+  DeviceManagementManagedDevices.Read.All
+  DeviceManagementRBAC.Read.All
+  DeviceManagementServiceConfig.Read.All
+  Directory.Read.All
+  DirectoryRecommendations.Read.All
+  EntitlementManagement.Read.All
+  IdentityRiskEvent.Read.All
+  IdentityRiskyAgent.Read.All
+  IdentityRiskyServicePrincipal.Read.All
+  IdentityRiskyUser.Read.All
+  NetworkAccess.Read.All
+  OnPremDirectorySynchronization.Read.All
+  OrgSettings-AppsAndServices.Read.All
+  OrgSettings-Forms.Read.All
+  Policy.Read.All
+  Policy.Read.ConditionalAccess
+  Reports.Read.All
+  ReportSettings.Read.All
+  RoleEligibilitySchedule.Read.Directory
+  RoleManagement.Read.All
+  RoleManagementAlert.Read.Directory
+  SecurityEvents.Read.All
+  SecurityIdentitiesHealth.Read.All
+  SecurityIdentitiesSensors.Read.All
+  SharePointTenantSettings.Read.All
+  ThreatHunting.Read.All
+  UserAuthenticationMethod.Read.All
+GET applications (count): 3
+GET servicePrincipals (count): 100
+GET conditionalAccess policies: 0
+
+# exit: 0
