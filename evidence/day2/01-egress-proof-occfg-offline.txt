@@ -1,0 +1,20 @@
+# captured: 2026-12-17T17:34:57+11:00
+# host:     agenthost
+# command:  openshell sandbox create --from maester-pack-sandbox:0.1.0 --policy openclaw/policies/occfg-offline.yaml --no-keep -- pwsh -EncodedCommand <openclaw/scripts/egress-probe.ps1>
+
+
+Created sandbox: proof-occfg
+
+  [0.0s] Requesting compute...
+[0.0s] Sandbox allocated
+[0.0s] Pulling image maester-pack-sandbox:0.1.0
+[0.0s] Image already present
+[0.2s] Starting sandbox Container created
+Maester in image : 3.0.0
+GET   graph $metadata          -> BLOCKED (Permission denied (graph.microsoft.com:443))
+POST  graph /applications      -> BLOCKED (Permission denied (graph.microsoft.com:443))
+PATCH graph /applications      -> BLOCKED (Permission denied (graph.microsoft.com:443))
+GET   example.com              -> BLOCKED (Permission denied (example.com:443))
+✓ Deleted sandbox proof-occfg
+
+# exit: 0

@@ -1,0 +1,9 @@
+# captured: 2026-12-17T17:35:26+11:00
+# host:     agenthost
+# command:  openshell-prover check --boundary openclaw/policies/boundary-readonly-graph-arm.yaml openclaw/policies/candidate-bad-arm-readwrite.yaml
+
+result: exceeds_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+counterexample: network binary=- ancestor_binary=- binary_identity_required=false host=management.azure.com:443 destination_ip=::1:0:0 trusted_gateway=false protocol=rest method=PUT path=/
+
+# exit: 1

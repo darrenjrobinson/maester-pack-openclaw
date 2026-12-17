@@ -1,0 +1,9 @@
+# captured: 2026-12-17T17:35:26+11:00
+# host:     agenthost
+# command:  openshell-prover check --boundary openclaw/policies/boundary-no-network.yaml openclaw/policies/ocmcp-graph-arm-readonly.yaml
+
+result: exceeds_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+counterexample: network binary=- ancestor_binary=- binary_identity_required=false host=management.azure.com:443 destination_ip=8.8.8.8 trusted_gateway=false protocol=rest method=GET path=/
+
+# exit: 1

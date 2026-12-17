@@ -29,6 +29,14 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - After the owner granted the 35 read-only Graph application permissions (admin consent), the same check reports 35 granted roles, all `.Read.`, and live reads succeed: applications, service principals and Conditional Access policies (`evidence/day1/11-graph-connect-with-permissions.txt`). No write permission is held.
 - Not yet shown on video: the OpenClaw side. OpenShell is running, but OpenClaw is not using it until the plugin is configured (Day 2).
 
+### Day 2 work, done early on 17 Dec
+- Sandbox image `maester-pack-sandbox:0.1.0` (PowerShell 7 + Maester 3.0.0 pinned, no network needed at run time): `openclaw/sandbox/Dockerfile`.
+- Two OpenShell policies: `occfg-offline.yaml` (no network rule, so all egress is denied) and `ocmcp-graph-arm-readonly.yaml` (GET everywhere, POST only to the token endpoint and Graph `$batch`, enforced per request).
+- Egress proofs, run unauthenticated so the result shows the policy decision and not the service's (`evidence/day2/01-*`): under the offline policy every request is blocked; under the read-only policy `GET $metadata` returns 200 while `POST` and `PATCH` to `/applications` return `403 policy_denied` naming the policy and rule, and `example.com` is blocked.
+- Policy Prover (`openshell-prover check`) results (`evidence/day2/02-*`): both real policies are `within_boundary` of their boundary files; a policy that allowed ARM writes is `exceeds_boundary` with a counterexample (`management.azure.com`, `PUT`).
+- Two defects found and fixed on the way, both worth recording for the OpenShell feedback: a zero-network policy must still list `/proc`, `/dev/urandom` and `/dev/null` or .NET fails to start (`Failed to create CoreCLR, 0x8007000E`, because the baseline paths are only added when the policy has a network rule), and sandbox names are limited to 19 characters.
+- OpenClaw side: the official `@openclaw/openshell-sandbox` plugin installed and was applied without a Gateway restart. Its policy setting is global to every sandbox the plugin manages, so the zero-network `OCCFG` run uses the OpenShell CLI directly with its own `--policy`.
+
 ## Rules we follow
 
 1. Capture at the time, with `evidence/scripts/capture.sh <day> <label> -- <command>`. Do not reconstruct later.

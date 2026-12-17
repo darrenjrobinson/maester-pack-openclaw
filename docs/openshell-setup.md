@@ -32,3 +32,11 @@ Raw captures for each step are in `evidence/day1/`.
 - The first gateway start takes about 25 seconds before it listens. `openshell status` right after `systemctl start` shows connection refused until then.
 - The v0.1.12 .deb is not listed in the release checksum files, so its integrity rests on GitHub over HTTPS. The supervisor binary and the v0.1.13 tarballs were checksum verified.
 - Nothing was changed in the OpenClaw configuration. The OpenClaw plugin quick start sets `agents.defaults.sandbox`, which would move every agent's tool execution into a sandbox. The pack will use a dedicated agent instead (Day 2).
+
+## OpenClaw plugin and policies (added 2026-12-17)
+
+- `openclaw plugins install @openclaw/openshell-sandbox` (official, from ClawHub). It is applied without a Gateway restart. The install prints many "runtime compatibility" warnings: dependencies such as `zod` and `jszip` generate code at runtime or patch globals. They are informational.
+- The plugin's `policy` setting is **one file for every sandbox the plugin manages**. This project needs two policies (no network for `OCCFG`, read-only Graph and ARM for `OCMCP`), so the pack runs use `openshell sandbox create --policy <file>` directly. The plugin backs the pack's own OpenClaw agent.
+- Policies must list the baseline paths .NET needs (`/proc`, `/dev/urandom`, `/dev/null`) even when they have no network rule.
+- `openshell-prover check --boundary <file> <candidate>` proves a policy is contained in a boundary; it returns a counterexample when it is not.
+- `access: read-only` and GET-only rules are method filters, not a guarantee that a GET has no side effect, and a Graph `$batch` POST can carry sub-requests the proxy cannot see. The app registration's own read-only permissions are the second layer.

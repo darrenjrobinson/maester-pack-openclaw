@@ -1,0 +1,8 @@
+# captured: 2026-12-17T17:35:26+11:00
+# host:     agenthost
+# command:  openshell-prover check --boundary openclaw/policies/boundary-no-network.yaml openclaw/policies/occfg-offline.yaml
+
+result: within_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+
+# exit: 0

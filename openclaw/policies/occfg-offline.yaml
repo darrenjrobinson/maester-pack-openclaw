@@ -1,0 +1,8 @@
+# Pack OCCFG: reads a redacted snapshot. No network rule exists, so all egress is denied.
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only: [/usr, /lib, /lib64, /etc, /opt, /bin, /sbin, /proc, /dev/urandom]
+  read_write: [/tmp, /sandbox, /dev/null]
+landlock:
+  compatibility: best_effort

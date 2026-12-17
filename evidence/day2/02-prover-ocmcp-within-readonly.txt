@@ -1,0 +1,8 @@
+# captured: 2026-12-17T17:35:26+11:00
+# host:     agenthost
+# command:  openshell-prover check --boundary openclaw/policies/boundary-readonly-graph-arm.yaml openclaw/policies/ocmcp-graph-arm-readonly.yaml
+
+result: within_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+
+# exit: 0
