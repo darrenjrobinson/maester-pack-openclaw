@@ -22,14 +22,14 @@ function Get-OcValue {
 }
 
 function Find-OcKey {
-    <# .SYNOPSIS Walks the config and returns Path/Value for every key whose name matches the pattern and whose value equals MatchValue (when given). #>
+    <# .SYNOPSIS Walks the config and returns Path/Value for every key whose name matches the pattern and whose value has the SAME TYPE as MatchValue and equals it. The type check matters: PowerShell coerces, so $true -eq 'any text' is true. #>
     [CmdletBinding()]
     param($Node, [string] $NamePattern, $MatchValue, [switch] $AnyValue, [string] $Path = '')
     if ($null -eq $Node) { return }
     if ($Node -is [System.Management.Automation.PSCustomObject]) {
         foreach ($p in $Node.PSObject.Properties) {
             $here = if ($Path) { "$Path.$($p.Name)" } else { $p.Name }
-            if ($p.Name -match $NamePattern -and ($AnyValue -or $p.Value -eq $MatchValue)) { [pscustomobject]@{ Path = $here; Value = $p.Value } }
+            if ($p.Name -match $NamePattern -and ($AnyValue -or ($null -ne $p.Value -and $null -ne $MatchValue -and $p.Value.GetType() -eq $MatchValue.GetType() -and $p.Value -ceq $MatchValue))) { [pscustomobject]@{ Path = $here; Value = $p.Value } }
             Find-OcKey -Node $p.Value -NamePattern $NamePattern -MatchValue $MatchValue -AnyValue:$AnyValue -Path $here
         }
     } elseif ($Node -is [System.Collections.IEnumerable] -and $Node -isnot [string]) {

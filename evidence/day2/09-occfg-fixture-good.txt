@@ -1,4 +1,4 @@
-# captured: 2026-12-17T18:45:38+11:00
+# captured: 2026-12-18T07:57:27+11:00
 # host:     agenthost
 # command:  pwsh -File openclaw/scripts/run-occfg.ps1 -Snapshot openclaw/fixtures/snapshot-good.json -Detail
 
@@ -9,5 +9,27 @@ MP.OCCFG.1002   Passed    No dangerouslyAllow flags are set
       Well done. No configuration key whose name starts with `dangerously` is enabled.
 MP.OCCFG.1003   Passed    Browser sandbox is not disabled
       Well done. The browser sandbox is not disabled.
+MP.OCCFG.1004   Passed    Channels are not open to everyone
+      Well done. No channel accepts messages from everyone.
+MP.OCCFG.1005   Passed    No plaintext secrets in the config
+      Well done. Every secret in the configuration is a reference, not an inline value.
+MP.OCCFG.1006   Passed    Built-in security audit is clean
+      Well done. `openclaw security audit` reports no critical findings.
+      Audit summary: **0** critical, **1** warning, **1** info.
+MP.OCCFG.1007   Passed    Azure MCP server runs read-only
+      Well done.
+      - `azure`: started with `--read-only`.
+MP.OCCFG.1008   Passed    Entra, Graph and Azure MCP servers are version pinned
+      Well done.
+      - `azure`: pinned (`@azure/mcp@4.0.0-beta.11`).
+MP.OCCFG.1012   Passed    Lokka authenticates with a certificate or interactive sign-in
+      Well done.
+      - `lokka`: ok (authentication is set by the launcher, outside this config; telemetry is controlled by the launcher).
+MP.OCCFG.1013   Passed    Escalation and write tools are filtered out
+      Well done.
+      - `lokka`: none of the 14 escalation or write tools are exposed.
+      - `microsoft-admin`: none of the 5 escalation or write tools are exposed.
+MP.OCCFG.1014   Passed    Microsoft MCP Server uses the supported endpoint
+      Well done. Every Microsoft MCP Server entry uses the supported endpoint.
 
 # exit: 0

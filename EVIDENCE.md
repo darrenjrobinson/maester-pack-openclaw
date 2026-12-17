@@ -67,6 +67,13 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - Defects found while building: an upload nests the directory it is given (`/sandbox/pack/config`), so the pack root is one level deeper; and a helper that invokes a script block by variable raises the pack's risk.
 - On the real config (not saved to the repo): 1001 and 1003 pass and 1002 fails on one `dangerously*` flag. The built-in audit reports 5 critical and 9 warning findings, which suite B will track as drift.
 
+### OCCFG grows to 11 tests (18 Dec)
+- Added `1004` (channels not open), `1005` (no plaintext secrets), `1006` (built-in audit clean), `1007` (Azure MCP read-only), `1008` (version pinned), `1012` (Lokka authentication), `1013` (escalation and write tools filtered) and `1014` (supported Microsoft MCP endpoint), plus a shared MCP helper. The pack still scores **Risk: Low**.
+- Fixtures: the good profile passes 11 of 11 and the weak profile fails 11 of 11 (`evidence/day2/09-*`). The pack also runs all 11 inside the zero-network sandbox (`evidence/day2/08-*`).
+- Tests that do not apply report `Skipped` (`NotApplicable`) instead of passing falsely: on a config with no Microsoft MCP server, `1014` is skipped.
+- **Bug found and fixed:** the first version of `1005` matched every boolean `true` in the config, because PowerShell's `-eq` coerces types (`$true -eq 'any text'` is true). The real config's result looked wrong against a prediction, which is what exposed it. The shared helper now compares type and value strictly, which also protects `1002`. The weak fixture's `1005` now names exactly the two inline-secret settings.
+- Real config (not saved to the repo): 8 of 11 give a clear answer; the failures are real findings (a `dangerously*` flag, open Telegram group policies, built-in audit criticals).
+
 ## Rules we follow
 
 1. Capture at the time, with `evidence/scripts/capture.sh <day> <label> -- <command>`. Do not reconstruct later.

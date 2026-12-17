@@ -26,10 +26,15 @@
     "collected": true,
     "summary": {
       "critical": 0,
-      "warn": 0,
+      "warn": 1,
       "info": 1
     },
     "findings": [
+      {
+        "checkId": "mcp.apps.enabled",
+        "severity": "warn",
+        "title": "MCP Apps UI bridge enabled"
+      },
       {
         "checkId": "summary.attack_surface",
         "severity": "info",
@@ -68,6 +73,56 @@
         "sandbox": {
           "mode": "all",
           "backend": "openshell"
+        }
+      }
+    },
+    "channels": {
+      "telegram": {
+        "dmPolicy": "pairing",
+        "groupPolicy": "allowlist",
+        "allowFrom": {
+          "count": 1,
+          "hasWildcard": false
+        }
+      }
+    },
+    "mcp": {
+      "servers": {
+        "azure": {
+          "command": "npx",
+          "args": [
+            "-y",
+            "@azure/mcp@4.0.0-beta.11",
+            "server",
+            "start",
+            "--read-only"
+          ]
+        },
+        "lokka": {
+          "command": "/opt/openclaw/lokka-in-openshell.sh",
+          "toolFilter": {
+            "include": [
+              "Lokka-Microsoft",
+              "get-auth-status",
+              "lokka-get-guardrails",
+              "lokka-list-connections"
+            ]
+          }
+        },
+        "microsoft-admin": {
+          "url": "https://mcp.svc.cloud.microsoft/admin",
+          "transport": "streamable-http",
+          "toolFilter": {
+            "include": [
+              "microsoft_graph_suggest_queries",
+              "microsoft_graph_get",
+              "microsoft_graph_list_properties"
+            ]
+          }
+        },
+        "docs": {
+          "url": "https://learn.microsoft.com/api/mcp",
+          "transport": "streamable-http"
         }
       }
     }

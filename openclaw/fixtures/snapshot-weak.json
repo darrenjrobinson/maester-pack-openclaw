@@ -5,11 +5,11 @@
   "files": {
     "config": {
       "exists": true,
-      "mode": "600",
+      "mode": "644",
       "ownedByCurrentUser": true,
-      "groupReadable": false,
+      "groupReadable": true,
       "groupWritable": false,
-      "worldReadable": false,
+      "worldReadable": true,
       "worldWritable": false
     },
     "stateDirectory": {
@@ -48,9 +48,9 @@
     ]
   },
   "redaction": {
-    "inlineSecretsRedacted": 1,
+    "inlineSecretsRedacted": 2,
     "referencesKept": 0,
-    "allowListsSummarised": 0
+    "allowListsSummarised": 1
   },
   "config": {
     "gateway": {
@@ -79,6 +79,56 @@
           "mode": "off",
           "docker": {
             "dangerouslyAllowExternalBindSources": true
+          }
+        }
+      }
+    },
+    "channels": {
+      "telegram": {
+        "dmPolicy": "open",
+        "groupPolicy": "open",
+        "allowFrom": {
+          "count": 2,
+          "hasWildcard": true
+        }
+      }
+    },
+    "mcp": {
+      "servers": {
+        "azure": {
+          "command": "npx",
+          "args": [
+            "-y",
+            "@azure/mcp@latest",
+            "server",
+            "start"
+          ]
+        },
+        "lokka": {
+          "command": "npx",
+          "args": [
+            "-y",
+            "@merill/lokka"
+          ],
+          "env": {
+            "TENANT_ID": "00000000-0000-0000-0000-000000000000",
+            "CLIENT_ID": "00000000-0000-0000-0000-000000000001",
+            "CLIENT_SECRET": "<redacted:inline-secret>",
+            "USE_CLIENT_TOKEN": "true"
+          }
+        },
+        "microsoft-enterprise": {
+          "url": "https://mcp.svc.cloud.microsoft/enterprise",
+          "transport": "streamable-http"
+        },
+        "notes": {
+          "command": "npx",
+          "args": [
+            "-y",
+            "notes-mcp"
+          ],
+          "env": {
+            "OPENAI_API_KEY": "<redacted:inline-secret>"
           }
         }
       }

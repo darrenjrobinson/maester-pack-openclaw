@@ -1,11 +1,19 @@
-# captured: 2026-12-17T18:45:29+11:00
+# captured: 2026-12-18T07:57:18+11:00
 # host:     agenthost
-# command:  openshell sandbox exec -n occfg-run -- pwsh -EncodedCommand <run OCCFG pack on the weak snapshot; policy occfg-offline.yaml>
+# command:  openshell sandbox exec -n occfg-run -- pwsh -EncodedCommand <run OCCFG pack (11 tests) on the weak snapshot; policy occfg-offline.yaml>
 
 network check  : BLOCKED (no egress)
 MP.OCCFG.1001   Failed    Gateway requires authentication
 MP.OCCFG.1002   Failed    No dangerouslyAllow flags are set
 MP.OCCFG.1003   Failed    Browser sandbox is not disabled
-pack           : darrenjrobinson.openclaw-config 0.1.0
+MP.OCCFG.1004   Failed    Channels are not open to everyone
+MP.OCCFG.1005   Failed    No plaintext secrets in the config
+MP.OCCFG.1006   Failed    Built-in security audit is clean
+MP.OCCFG.1007   Failed    Azure MCP server runs read-only
+MP.OCCFG.1008   Failed    Entra, Graph and Azure MCP servers are version pinned
+MP.OCCFG.1012   Failed    Lokka authenticates with a certificate or interactive sign-in
+MP.OCCFG.1013   Failed    Escalation and write tools are filtered out
+MP.OCCFG.1014   Failed    Microsoft MCP Server uses the supported endpoint
+pack           : darrenjrobinson.openclaw-config 0.1.0  (11 tests)
 
 # exit: 0

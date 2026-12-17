@@ -1,4 +1,4 @@
-# captured: 2026-12-17T18:45:41+11:00
+# captured: 2026-12-18T07:57:30+11:00
 # host:     agenthost
 # command:  pwsh -File openclaw/scripts/run-occfg.ps1 -Snapshot openclaw/fixtures/snapshot-weak.json -Detail
 
@@ -15,5 +15,36 @@ MP.OCCFG.1003   Failed    Browser sandbox is not disabled
       The browser sandbox is disabled:
       - `browser.noSandbox` is true.
       - `browser.extraArgs` contains `--no-sandbox`.
+MP.OCCFG.1004   Failed    Channels are not open to everyone
+      These channel settings let anyone reach the agents:
+      - `telegram.dmPolicy` is **open**.
+      - `telegram.groupPolicy` is **open**.
+      - `telegram.allowFrom` contains a wildcard that matches everyone.
+MP.OCCFG.1005   Failed    No plaintext secrets in the config
+      The collector found 2 inline secret value(s). Their values are not in this report; these settings hold them:
+      - `mcp.servers.lokka.env.CLIENT_SECRET`
+      - `mcp.servers.notes.env.OPENAI_API_KEY`
+MP.OCCFG.1006   Failed    Built-in security audit is clean
+      `openclaw security audit` reports critical findings:
+      - `gateway.auth.none`: Gateway has no authentication
+      - `gateway.tailscale.funnel`: Gateway exposed by Tailscale Funnel
+      Audit summary: **2** critical, **1** warning, **0** info.
+MP.OCCFG.1007   Failed    Azure MCP server runs read-only
+      These Azure MCP servers can change resources:
+      - `azure`: **not** started with `--read-only`.
+MP.OCCFG.1008   Failed    Entra, Graph and Azure MCP servers are version pinned
+      These servers can change underneath you on the next start:
+      - `azure`: **not pinned** (`@azure/mcp@latest`).
+      - `lokka`: **not pinned** (`@merill/lokka`).
+MP.OCCFG.1012   Failed    Lokka authenticates with a certificate or interactive sign-in
+      Lokka is set up in a way that weakens its identity:
+      - `lokka`: **`CLIENT_SECRET` is set in the OpenClaw config; `USE_CLIENT_TOKEN` is true, so the model can supply tokens; neither `USE_CERTIFICATE` nor `USE_INTERACTIVE` is set; `LOKKA_DISABLE_TELEMETRY` is not true**.
+MP.OCCFG.1013   Failed    Escalation and write tools are filtered out
+      An agent can widen its own access or change the tenant through these tools:
+      - `lokka`: **exposes** `add-graph-permission`, `set-access-token`, `lokka-create-app`, `lokka-grant-app-permissions`, `lokka-consent-permissions`, `lokka-update-app-credential`, `lokka-add-user-connection`, `lokka-add-sp-connection`, `lokka-add-cert-connection`, `lokka-connect-created-app`, `lokka-set-guardrails-enabled`, `lokka-set-guardrails-scope`, `lokka-remove-guardrails-tenant`, `lokka-remove-connection` (no tool filter at all).
+      - `microsoft-enterprise`: **exposes** `request_access`, `microsoft_graph_post`, `microsoft_graph_put`, `microsoft_graph_patch`, `microsoft_graph_delete` (no tool filter at all).
+MP.OCCFG.1014   Failed    Microsoft MCP Server uses the supported endpoint
+      These entries use the deprecated Microsoft MCP Server for Enterprise endpoint:
+      - `microsoft-enterprise`
 
 # exit: 0
