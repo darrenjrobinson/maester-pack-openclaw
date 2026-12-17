@@ -1,0 +1,18 @@
+# Lokka sandbox image: the pack image plus Node.js 20 (Lokka 2.x needs Node 20.11 or newer) and a PINNED Lokka.
+# Node is installed from the official nodejs.org tarball and its SHA-256 is verified. Lokka comes from npm at build time.
+# Lokka 2.x is proprietary (free to use). Its EULA permits copies in container images for your own use but not
+# redistribution of modified copies, so this image is built locally and is never published.
+FROM maester-pack-sandbox:0.1.0
+ARG NODE_VERSION=20.20.2
+ARG LOKKA_VERSION=2.2.0
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends xz-utils libsecret-1-0 \
+ && cd /tmp && curl -fsSLO https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz \
+ && curl -fsSL https://nodejs.org/dist/v${NODE_VERSION}/SHASUMS256.txt | grep " node-v${NODE_VERSION}-linux-x64.tar.xz\$" | sha256sum -c - \
+ && tar -xJf node-v${NODE_VERSION}-linux-x64.tar.xz -C /usr/local --strip-components=1 \
+ && rm -f node-v${NODE_VERSION}-linux-x64.tar.xz \
+ && npm install -g @merill/lokka@${LOKKA_VERSION} \
+ && touch /usr/local/lib/node_modules/@merill/lokka/build/mcp-server.log \
+ && chown ubuntu:ubuntu /usr/local/lib/node_modules/@merill/lokka/build/mcp-server.log \
+ && rm -rf /var/lib/apt/lists/* /root/.npm
+USER ubuntu

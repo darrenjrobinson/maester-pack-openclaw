@@ -1,0 +1,8 @@
+# captured: 2026-12-17T18:24:49+11:00
+# host:     agenthost
+# command:  openshell-prover check --boundary openclaw/policies/boundary-readonly-lokka.yaml openclaw/policies/lokka-readonly.yaml
+
+result: within_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+
+# exit: 0

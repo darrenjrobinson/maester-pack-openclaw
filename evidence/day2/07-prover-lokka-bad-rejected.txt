@@ -1,0 +1,9 @@
+# captured: 2026-12-17T18:24:49+11:00
+# host:     agenthost
+# command:  openshell-prover check --boundary openclaw/policies/boundary-readonly-lokka.yaml openclaw/policies/candidate-bad-lokka-readwrite.yaml
+
+result: exceeds_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+counterexample: network binary=- ancestor_binary=- binary_identity_required=false host=graph.microsoft.com:443 destination_ip=0:0:80:: trusted_gateway=false protocol=rest method=PATCH path=/
+
+# exit: 1

@@ -1,0 +1,15 @@
+# captured: 2026-12-17T18:22:43+11:00
+# host:     agenthost
+# command:  mcp-probe.py Lokka-Microsoft -- openclaw/scripts/lokka-in-openshell.sh
+
+initialize: {"name": "Lokka-Microsoft", "version": "2.2.0"} (2.2s incl. sandbox start)
+tools exposed: 31
+  Lokka-Microsoft, open-graph-explorer, open-lokka-connections, open-lokka-permissions, open-lokka-help, open-lokka-settings, open-lokka-guardrails, lokka-get-guardrails, lokka-get-guardrails-config, lokka-set-guardrails-enabled, lokka-set-guardrails-scope, lokka-remove-guardrails-tenant, lokka-search-directory, lokka-list-connections, lokka-add-user-connection, lokka-add-sp-connection, lokka-create-app, lokka-connect-created-app, lokka-add-cert-connection, switch-lokka-connection, lokka-set-active-connection, lokka-reconnect-connection, lokka-update-app-credential, lokka-remove-connection, lokka-get-permissions, lokka-consent-permissions, lokka-grant-app-permissions, lokka-set-connection-label, set-access-token, get-auth-status, add-graph-permission
+READ  GET   /organization
+    -> Result for graph API (v1.0) - get /organization: Connection: <id> @ <id> (app-only) { "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#organization(displayName)", "value": [ { "displayName": "EntraPulse" } ] }
+WRITE POST  /applications
+    -> {"error":"","statusCode":403,"errorBody":"\"policy_denied\"","attemptedBaseUrl":"https://graph.microsoft.com/v1.0"}
+WRITE PATCH /applications
+    -> {"error":"","statusCode":403,"errorBody":"\"policy_denied\"","attemptedBaseUrl":"https://graph.microsoft.com/v1.0"}
+
+# exit: 0

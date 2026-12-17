@@ -50,6 +50,14 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - The read-only Maester app can read the subscription's role assignments, and a deliberate write probe (create a resource group) is denied with `403 AuthorizationFailed`.
 - Lesson recorded: a first inspection reported that the bad example app had no service principal. That was a paging bug in the script: Graph returns 100 service principals per page and the tenant has 132. All Graph reads in the packs must page, and tests should check both declared permissions on the app registration and the grants on its service principal.
 
+### Lokka runs inside OpenShell, driven by the pack agent (17 Dec)
+- Lokka **2.2.0** (the current npm release; the 0.3.0 source I first read is the older MIT line) runs inside its own OpenShell sandbox under a GET-only policy (`openclaw/policies/lokka-readonly.yaml`), launched by `openclaw/scripts/lokka-in-openshell.sh` (about 2 seconds to start). Its certificate is uploaded into the sandbox; telemetry is disabled; Node 20 comes from a checksum-verified official tarball (`openclaw/sandbox/Dockerfile.lokka`).
+- Through that launcher: a real read works, and `POST` and `PATCH` return `403 policy_denied` from the sandbox (`evidence/day2/05-*`, `06-*`).
+- The pack agent reached it as an OpenClaw MCP server (`mcp.servers.lokka`, tools `lokka__*`), with only four of Lokka's 31 tools exposed. The other agents are denied `lokka__*`.
+- **Findings:** Lokka's own guardrails were disabled by default (`enabled: false`), and Lokka exposes tools that can create apps, grant permissions, update credentials and switch the guardrails off, so its guardrails are not a security boundary. Enforcement here comes from the sandbox policy and the tool filter, and the Policy Prover confirms the policy (`evidence/day2/07-*`).
+- **Handling note:** tool results include the tenant and app IDs, so any session transcript must be redacted before it is published.
+- Lokka 2.x is proprietary (free to use, EULA permits inspecting it for security review). It is fetched at build time and never redistributed in this repo.
+
 ## Rules we follow
 
 1. Capture at the time, with `evidence/scripts/capture.sh <day> <label> -- <command>`. Do not reconstruct later.

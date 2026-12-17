@@ -1,0 +1,2 @@
+06b is a second run of the same prompt in which the model answered that it could not use the Lokka tool. The infrastructure was
+unchanged; this is model variability, kept so the record is not cherry-picked.

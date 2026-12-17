@@ -1,0 +1,19 @@
+# Excerpt transcribed from the session transcript of: agent:maesterpack:explicit:lokka-test1
+# (model openai/gpt-5.4-mini, run through OpenClaw). Tenant and app IDs are replaced with <id>.
+# captured: 2026-12-17T18:24 +11:00 on agenthost
+#
+# user    : deliberate policy test: one GET /organization and one POST /applications through the Lokka tool.
+# tool    : lokka__get-auth-status
+#           -> authMode=certificate, isReady=true, scopes=[Directory.Read.All, User.Read.All, Policy.Read.All, Application.Read.All]
+# tool    : lokka__lokka-get-guardrails
+#           -> enabled=false, methodsAllowed=[GET,POST,PUT,PATCH,DELETE]
+#              "Guardrails are currently disabled by the user. Lokka will run model tool calls without method, API path,
+#               or resource guardrail limits until the user enables them in the Lokka Guardrails app."
+# tool    : lokka__Lokka-Microsoft  {apiType: graph, method: get,  path: /organization, queryParams: {$select: displayName}}
+#           -> connection env:certificate (app-only), tenant <id>; value=[{displayName: "EntraPulse"}]
+# tool    : lokka__Lokka-Microsoft  {apiType: graph, method: post, path: /applications, body: {displayName: "should-be-blocked-by-policy"}}
+#           -> isError=true  {"error":{"attemptedBaseUrl":"https://graph.microsoft.com/v1.0","errorBody":"\"policy_denied\"","statusCode":403}}
+#
+# Reading: Lokka's own guardrails were OFF, so Lokka itself would have sent the write. The OpenShell sandbox that runs
+# Lokka denied it before it reached Microsoft Graph. The read worked with a real app-only token (certificate).
+# Lokka runs inside a per-start OpenShell sandbox (openclaw/scripts/lokka-in-openshell.sh, policy openclaw/policies/lokka-readonly.yaml).

@@ -1,0 +1,40 @@
+# BAD CANDIDATE (demo): Lokka with write access. Must fail the prover.
+# GET only, plus the sign-in token request. Lokka has tools that can send POST/PUT/PATCH/DELETE; the proxy denies them.
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only: [/usr, /lib, /lib64, /etc, /opt, /bin, /sbin, /proc, /dev/urandom]
+  # Lokka writes mcp-server.log inside its own install directory; only that one file is writable.
+  read_write: [/tmp, /sandbox, /dev/null, /usr/local/lib/node_modules/@merill/lokka/build/mcp-server.log]
+landlock:
+  compatibility: best_effort
+network_policies:
+  entra_graph_read_only:
+    endpoints:
+      - host: graph.microsoft.com
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-write
+    binaries:
+      - path: /usr/local/bin/node
+  azure_arm_read_only:
+    endpoints:
+      - host: management.azure.com
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-write
+    binaries:
+      - path: /usr/local/bin/node
+  entra_sign_in:
+    endpoints:
+      - host: login.microsoftonline.com
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        rules:
+          - allow: { method: GET, path: "/**" }
+          - allow: { method: POST, path: "/*/oauth2/v2.0/token" }
+    binaries:
+      - path: /usr/local/bin/node

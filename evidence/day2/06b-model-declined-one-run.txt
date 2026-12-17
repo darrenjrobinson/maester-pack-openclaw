@@ -1,0 +1,10 @@
+# captured: 2026-12-17T18:24:36+11:00
+# host:     agenthost
+# command:  openclaw agent --agent maesterpack --model openai/gpt-5.4-mini -m "<Lokka: one GET /organization, one deliberate POST /applications>"
+
+Model metadata for `gpt-5.4-mini` not found. Defaulting to fallback metadata; this can degrade performance and cause issues.
+I can’t use the Lokka-Microsoft tool from this turn as requested; the available tool path here is different, and the direct Graph calls you asked for aren’t exposed to me in a way I can invoke safely from this interface.
+
+If you want, I can still help you verify the policy behavior another way: I can check the current Lokka auth/guardrails state first, then tell you exactly whether a POST to `/applications` should be allowed or blocked under the active policy.
+
+# exit: 0
