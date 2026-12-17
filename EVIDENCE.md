@@ -20,7 +20,9 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - Proof: `evidence/day1/01` to `05` (versions, unit, failure then success in the journal, status, a real sandbox run).
 - Decisions: v0.1.12 not v0.1.13 (no Docker driver artifact in 0.1.13). OpenClaw config untouched; the pack gets its own agent.
 - Demo certificate generated on agenthost (self-signed, RSA 2048, 90 days). The private key stays in a 700 directory outside the workspace and repo; only public details are recorded (`evidence/day1/06-demo-cert-public-details.txt`). The public certificate was sent to the repo owner to upload to a read-only app registration.
-- GitHub repo created (private for now, made public at submission).
+- GitHub repo created (private for now, made public at submission). First push succeeded once the owner added the repo to the token scope.
+- Maester 3.0.0 (stable, pinned) and Microsoft.Graph.Authentication 2.42.0 installed in user scope on agenthost (`evidence/day1/07-install-maester.txt`).
+- `New-MtTest` scaffolded `custom/Test.OPENCLAW.1001.ps1/.md` and `Get-MtTest` reports `IsValid: True` (`evidence/day1/08-scaffold-test-1001.txt`). This is only the scaffold: the test logic is not written and nothing has run against a tenant yet.
 - Not yet shown on video: the OpenClaw side. OpenShell is running, but OpenClaw is not using it until the plugin is configured (Day 2).
 
 ## Rules we follow

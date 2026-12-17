@@ -1,0 +1,86 @@
+# captured: 2026-12-17T16:39:04+11:00
+# host:     agenthost
+# command:  pwsh -NoProfile -Command $ProgressPreference="SilentlyContinue"; Import-Module Maester; Get-Help New-MtTest -Parameter * | Select-Object Name,@{n="Valid";e={($_.parameterValue)}} | Format-Table -AutoSize | Out-String -Width 160; New-MtTest -Id OPENCLAW.1001 -Title "Agent apps have an owner" -Service Graph -Severity Medium -Product entra -Feature applications -Area agent-identity -Path ./custom 2>&1; Get-MtTest -Path ./custom 2>&1 | Format-List | Out-String
+
+
+name               Valid
+----               -----
+Id                 String
+Title              String
+Severity           String
+Service            String[]
+Product            String
+Feature            String
+Area               String
+ResourceType       String
+UserImpact         String
+ImplementationCost String
+Mitre              String[]
+Setting            String[]
+Path               String
+Force              SwitchParameter
+WhatIf             SwitchParameter
+Confirm            SwitchParameter
+
+
+
+    Directory: 
+/home/marvin/.openclaw/workspace/repos/maester-openclaw-pack/custom
+
+[32;1mUnixMode  [0m[32;1m       User[0m[32;1m Group     [0m[32;1m    LastWriteTime[0m[32;1m         Size[0m[32;1m Name[0m
+[32;1m--------  [0m [32;1m      ----[0m [32;1m-----     [0m [32;1m   -------------[0m [32;1m        ----[0m [32;1m----[0m
+-rw-rw-r--     marvin marvin     12/17/2026 16:39          947 [33;1mTest.OPENCLAW.10[0m
+                                                               [33;1m01.ps1[0m
+-rw-rw-r--     marvin marvin     12/17/2026 16:39          231 Test.OPENCLAW.10
+                                                               01.md
+
+File                 : /home/marvin/.openclaw/workspace/repos/maester-openclaw-pack/custom/Test.OPENCLAW.1001.ps1
+FunctionName         : Test-OPENCLAW1001
+Line                 : 1
+Id                   : OPENCLAW.1001
+Title                : Agent apps have an owner
+Product              : entra
+RelatedProduct       : {}
+Feature              : applications
+Area                 : agent-identity
+ResourceType         : 
+Severity             : Medium
+UserImpact           : 
+ImplementationCost   : 
+Mitre                : {}
+Control              : {}
+Service              : {Graph}
+License              : {}
+Permission           : {}
+TenantType           : {}
+Cloud                : {}
+Platform             : {}
+Lifecycle            : Stable
+ReplacedBy           : 
+LongRunning          : False
+Exclusive            : False
+InstanceSource       : 
+Tag                  : {}
+Author               : {}
+Contributor          : {}
+Parameters           : {}
+UnregisteredServices : {}
+MarkdownPath         : /home/marvin/.openclaw/workspace/repos/maester-openclaw-pack/custom/Test.OPENCLAW.1001.md
+RequiresMaester      : 
+ShimCommand          : 
+BuiltIn              : False
+Errors               : {}
+Source               : Custom
+Suite                : Custom
+Block                : Entra ID
+SuiteTag             : {}
+HelpUrl              : 
+Format               : Native
+Benchmark            : 
+ShimOf               : 
+IsValid              : True
+
+
+
+
+# exit: 0

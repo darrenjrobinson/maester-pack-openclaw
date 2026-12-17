@@ -1,0 +1,26 @@
+# captured: 2026-12-17T16:38:29+11:00
+# host:     agenthost
+# command:  pwsh -NoProfile -Command $ProgressPreference="SilentlyContinue"; Install-Module Maester -RequiredVersion 3.0.0 -Scope CurrentUser -Force -AcceptLicense; Get-Module -ListAvailable Maester,Microsoft.Graph.Authentication | Select-Object Name,Version,Path | Format-List | Out-String; Import-Module Maester; Get-Command -Module Maester -Name New-MtTest,Get-MtTest,Invoke-MtTest,Invoke-Maester,Connect-Maester | Select-Object Name,Version | Format-Table | Out-String
+
+
+Name    : Maester
+Version : 3.0.0
+Path    : /home/marvin/.local/share/powershell/Modules/Maester/3.0.0/Maester.psd1
+
+Name    : Microsoft.Graph.Authentication
+Version : 2.42.0
+Path    : /home/marvin/.local/share/powershell/Modules/Microsoft.Graph.Authentication/2.42.0/Microsoft.Graph.Authentication.psd1
+
+
+
+Name            Version
+----            -------
+New-MtTest      3.0.0
+Get-MtTest      3.0.0
+Invoke-MtTest   3.0.0
+Invoke-Maester  3.0.0
+Connect-Maester 3.0.0
+
+
+
+# exit: 0
