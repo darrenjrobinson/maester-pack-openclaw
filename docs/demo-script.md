@@ -118,8 +118,8 @@ You will record from another host, so run these over SSH on agenthost, in this o
 | OCMCP tests 1001, 1002, 1003, 1004, 1005, 1007, 1008, 1009, 1010 | **Done.** Run live, good and demo, and inside the sandbox. `1006` (remote Function app authentication) is deferred: the demo tenant has no MCP Function app | All scenes |
 | Bad examples for 1002 (a delegated write scope) and 1007 (a directory role) | **Done.** `openclaw-agent` now holds a delegated `User.ReadWrite.All` and the Directory Readers role. Only 1004 and 1010 still show a pass in the demo scenario, which is honest: every app is covered by an All-resources policy, and the legacy server is not provisioned | Extended cut |
 | `maester-run` tool and skill so the agent can start an audit from chat | **Done.** Sonnet 5.5 on the Anthropic CLI runs it; the agent has only the audit and Lokka tools | Scene 2 |
-| Weekly automation with a drift message | Not started (Maester already shows drift in the console) | Extended cut |
-| Throwaway OpenClaw profile as the config target | Not started (synthetic snapshots are used) | Scene 1 realism |
+| Weekly automation with a drift message | **Done.** `Maester weekly audit` scheduled for Monday 07:00 Sydney; first unattended run Mon 21 Dec | Extended cut |
+| Throwaway OpenClaw profile as the config target | Not built; the good, weak and mixed synthetic snapshots stand in, and the narration says so | Scene 2 realism |
 | Microsoft MCP Server for IT Admins in the pack agent | Planned for D4 when the repo is public (needs a hosted client metadata file and your sign-in) | Extended cut |
 | Azure MCP Server inside OpenShell | Not started (stretch) | Extended cut |
 
