@@ -1,0 +1,23 @@
+# captured: 2026-12-18T13:48:22+11:00
+# host:     agenthost
+# command:  landlock-probe.ps1 in an occfg-offline sandbox, then in an ocmcp-graph-arm-readonly sandbox (both landlock: hard_requirement)
+
+      2   compatibility: hard_requirement
+== occfg-offline.yaml
+/etc/ll-test       write -> DENIED
+/usr/ll-test       write -> DENIED
+/home/ll-test      write -> DENIED
+/sandbox/ll-test   write -> ALLOWED
+/tmp/ll-test       write -> ALLOWED
+/root              read  -> DENIED
+/home              read  -> DENIED
+== ocmcp.yaml
+/etc/ll-test       write -> DENIED
+/usr/ll-test       write -> DENIED
+/home/ll-test      write -> DENIED
+/sandbox/ll-test   write -> ALLOWED
+/tmp/ll-test       write -> ALLOWED
+/root              read  -> DENIED
+/home              read  -> DENIED
+
+# exit: 0

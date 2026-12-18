@@ -85,7 +85,7 @@ def main(argv):
     if len(argv) not in (2, 3):
         die("usage: policy-from-pack.py <pack-manifest.json> [tenant-id]")
     manifest = argv[1]
-    tenant_id = argv[2] if len(argv) == 3 else os.environ.get("MAESTER_TENANT_ID", "")
+    tenant_id = argv[2] if len(argv) == 3 else "__TENANT_ID__"   # placeholder; fill in with render-policy.py so the repo never holds a tenant ID
     pack = load_pack(manifest)
     uses = pack.get("Uses") or {}
     services = unique(uses.get("Services") or [])

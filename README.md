@@ -54,6 +54,11 @@ Maester runs pack code in your own session, without a sandbox. This repo adds th
 - the config pack runs with **no network at all**
 - the MCP pack can reach only **read-only** Graph and ARM endpoints
 - a hostile fixture under `openclaw/fixtures/hostile-pack/` proves the same runner path is blocked from both exfiltrating data and mutating Graph
+- the sign-in endpoint is **bound to one tenant**: policies carry a `__TENANT_ID__` placeholder that `openclaw/scripts/render-policy.py` fills in at run time, so a token request for any other tenant, `/common` or `/organizations` is `policy_denied`
+- secrets reach the sandbox with `--env-from` only, so the certificate password and IDs never appear in any process's arguments
+- every policy sets Landlock to `hard_requirement`: the sandbox will not start without it
+
+**Known limit.** The read-only app's certificate and its password are uploaded into the sandbox for the duration of a run, so code inside the sandbox, including a malicious pack, can read them. OpenShell's credential providers inject static secrets such as API keys; they cannot perform an Entra certificate sign-in for the code inside. The containment is therefore that the credential **cannot leave or be used elsewhere**: egress is GET-only to Graph and ARM plus a token request for this one tenant, the app holds only read permissions, and the sandbox is deleted after each run.
 
 On the Anthropic CLI runtime, the pack agent itself is **not** inside OpenShell. It is confined by a narrow tool allow-list and workspace-only file access, and every privileged action happens in OpenShell sandboxes that the audit tool creates.
 

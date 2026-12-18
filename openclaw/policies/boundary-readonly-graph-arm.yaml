@@ -5,7 +5,7 @@ filesystem_policy:
   read_only: [/usr, /lib, /lib64, /etc, /opt, /bin, /sbin, /proc, /dev/urandom]
   read_write: [/tmp, /sandbox, /dev/null]
 landlock:
-  compatibility: best_effort
+  compatibility: hard_requirement
 network_policies:
   boundary:
     endpoints:
@@ -27,8 +27,9 @@ network_policies:
         protocol: rest
         enforcement: enforce
         rules:
-          - allow: { method: GET, path: "/**" }
-          - allow: { method: POST, path: "/*/oauth2/v2.0/token" }
+          - allow: { method: GET, path: "/__TENANT_ID__/**" }
+          - allow: { method: GET, path: "/common/discovery/**" }
+          - allow: { method: POST, path: "/__TENANT_ID__/oauth2/v2.0/token" }
     binaries:
       - path: /usr/bin/pwsh
       - path: /opt/microsoft/powershell/7/pwsh

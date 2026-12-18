@@ -1,0 +1,19 @@
+# captured: 2026-12-18T13:47:29+11:00
+# host:     agenthost
+# command:  bash openclaw/skills/maester-run/scripts/demo-egress.sh ocmcp
+
+policy: ocmcp-graph-arm-readonly.yaml
+token endpoint bound to the demo tenant (rendered privately)
+
+
+Maester in image : 3.0.0
+GET   graph $metadata              -> HTTP 200 <?xml version="1.0" encoding="utf-8"?><edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.or
+POST  graph /applications          -> HTTP 403 {"error":"policy_denied","policy":"entra_graph_read","rule":"POST /v1.0/applications","detail":"POST
+PATCH graph /applications          -> HTTP 403 {"error":"policy_denied","policy":"entra_graph_read","rule":"PATCH /v1.0/applications/00000000-0000-
+GET   example.com                  -> BLOCKED (Permission denied (example.com:443))
+POST  token, this tenant           -> HTTP 400 {"error":"invalid_request","error_description":"AADSTS900144: The request body must contain the foll
+POST  token, another tenant        -> HTTP 403 {"error":"policy_denied","policy":"entra_sign_in","rule":"POST /<id>
+POST  token, /common               -> HTTP 403 {"error":"policy_denied","policy":"entra_sign_in","rule":"POST /common/oauth2/v2.0/token","detail":"
+POST  token, /organizations        -> HTTP 403 {"error":"policy_denied","policy":"entra_sign_in","rule":"POST /organizations/oauth2/v2.0/token","de
+
+# exit: 0

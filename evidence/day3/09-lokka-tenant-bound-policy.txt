@@ -1,0 +1,14 @@
+# captured: 2026-12-18T13:49:54+11:00
+# host:     agenthost
+# command:  mcp-probe.py Lokka-Microsoft -- lokka-in-openshell.sh (tenant-bound policy, IDs via --env-from only)
+
+initialize: {"name": "Lokka-Microsoft", "version": "2.2.0"} (2.4s incl. sandbox start)
+tools exposed: 31
+READ  GET   /organization
+    -> Result for graph API (v1.0) - get /organization: Connection: <id> @ <id> (app-only) { "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#organization(displayName)", "value": [ { "dis
+WRITE POST  /applications
+    -> {"error":"","statusCode":403,"errorBody":"\"policy_denied\"","attemptedBaseUrl":"https://graph.microsoft.com/v1.0"}
+WRITE PATCH /applications
+    -> {"error":"","statusCode":403,"errorBody":"\"policy_denied\"","attemptedBaseUrl":"https://graph.microsoft.com/v1.0"}
+
+# exit: 0

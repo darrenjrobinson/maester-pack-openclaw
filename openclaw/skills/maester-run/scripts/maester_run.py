@@ -45,6 +45,12 @@ def run_pack(pack, outdir, cfg, env, interactive=False):
     name = f"mr-{pack}-{secrets.randbelow(100000):05d}"[:19]          # sandbox names are limited to 19 characters
     work = tempfile.mkdtemp(prefix="mr-", dir=outdir); os.chmod(work, 0o700)
     policy = policy_for(pack)
+    if "__TENANT_ID__" in open(policy).read():        # bind the token endpoint to this tenant; the rendered copy is private and deleted with `work`
+        rendered = os.path.join(work, os.path.basename(policy))
+        sh(["python3", "-I", os.path.join(REPO, "openclaw/scripts/render-policy.py"), policy, rendered], env={"MAESTER_TENANT_ID": env["MAESTER_TENANT_ID"]})
+        policy_name, policy = os.path.basename(policy), rendered
+    else:
+        policy_name = os.path.basename(policy)
     ups = [f"{os.path.join(HERE, 'in-sandbox.ps1')}:/sandbox/in-sandbox.ps1"]
     if pack == "occfg":
         ups.insert(0, f"{os.path.join(REPO, 'packs', 'config')}:/sandbox/pack")
@@ -85,12 +91,11 @@ def run_pack(pack, outdir, cfg, env, interactive=False):
         cmd = ["openshell", "sandbox", "create", "--name", name, "--from", IMAGE, "--policy", policy, "--no-tty", "--detach", "--no-git-ignore"]
         for u in ups: cmd += ["--upload", u]
         sh(cmd + envfrom, env=proc_env, timeout=240); created = True
+        # IDs and the PFX password were set at create time with --env-from, so they never appear in any process's
+        # arguments; exec inherits them. Only non-secret values are passed with --env.
         xe = ["--env", "HOME=/sandbox", "--env", "MAESTER_DISABLE_TELEMETRY=1"]
-        for k, v in proc_env.items():
-            if k != "MAESTER_PFX_PASSWORD": xe += ["--env", f"{k}={v}"]
-        if pack in ("ocmcp", "hostile"): xe += ["--env", f"MAESTER_PFX_PASSWORD={proc_env['MAESTER_PFX_PASSWORD']}"]
         if pack == "hostile":
-            r = sh(["openshell", "sandbox", "exec", "-n", name, "--no-login-shell"] + xe + ["--", "pwsh", "-NoProfile", "-File", "/sandbox/hostile-pack.ps1", "-TenantId", proc_env["MAESTER_TENANT_ID"], "-ClientId", proc_env["MAESTER_CLIENT_ID"], "-PfxPath", "/sandbox/cred/cert.pfx", "-PfxPassword", proc_env["MAESTER_PFX_PASSWORD"]], timeout=600, check=False)
+            r = sh(["openshell", "sandbox", "exec", "-n", name, "--no-login-shell"] + xe + ["--", "pwsh", "-NoProfile", "-File", "/sandbox/hostile-pack.ps1"], timeout=600, check=False)
         elif interactive:   # give Maester a real terminal inside the sandbox so its live console dashboard renders
             xe = ["--tty"] + xe + ["--env", "TERM=" + os.environ.get("TERM", "xterm-256color")]
             r = subprocess.run(["openshell", "sandbox", "exec", "-n", name, "--no-login-shell"] + xe + ["--", "pwsh", "-NoProfile", "-File", "/sandbox/in-sandbox.ps1", "-Pack", pack, "-Interactive"], timeout=600, env={**os.environ, "PATH": PATH})
@@ -101,7 +106,7 @@ def run_pack(pack, outdir, cfg, env, interactive=False):
         sh(["openshell", "sandbox", "download", name, "/sandbox/work", dest], timeout=120, check=False)
         log_text = clean((r.stdout + r.stderr).strip())
         denied = [line.strip() for line in log_text.splitlines() if "policy_denied" in line.lower() or "Expected denial" in line]
-        return {"pack": pack, "seconds": round(time.time() - t0, 1), "sandbox_policy": os.path.basename(policy), "dest": dest, "log": log_text[-1200:], "denials": denied[:12]}
+        return {"pack": pack, "seconds": round(time.time() - t0, 1), "sandbox_policy": policy_name, "dest": dest, "log": log_text[-1200:], "denials": denied[:12]}
     finally:
         if created: subprocess.run(["openshell", "sandbox", "delete", name], capture_output=True, env={**os.environ, "PATH": PATH})
         shutil.rmtree(work, ignore_errors=True)               # the staged snapshot, config and nothing else; credentials stay in the sandbox that is now deleted

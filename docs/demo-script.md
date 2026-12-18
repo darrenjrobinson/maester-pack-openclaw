@@ -101,7 +101,7 @@ You will record from another host, so run these over SSH on agenthost, in this o
 | 1: zero network | `bash openclaw/skills/maester-run/scripts/demo-egress.sh occfg` | Every request is BLOCKED (no egress) |
 | 1 and 2: both packs | `python3 -I openclaw/skills/maester-run/scripts/maester_run.py --pack both --config mixed --identities demo --interactive` (or ask the pack agent in chat) | Maester's live console renders inside each sandbox; a summary and two report paths print |
 | 3: Lokka | Pack agent chat: read the organisation, then try to create an application | Read succeeds; write returns `policy_denied` |
-| 3b: policy answer | `bash openclaw/skills/maester-run/scripts/demo-egress.sh ocmcp` | GET returns 200; POST and PATCH return `policy_denied` |
+| 3b: policy answer | `bash openclaw/skills/maester-run/scripts/demo-egress.sh ocmcp` | GET returns 200; POST and PATCH return `policy_denied`; a token request for this tenant reaches Entra, while another tenant, `/common` and `/organizations` are `policy_denied` |
 | 4: prover | `openshell-prover check --boundary openclaw/policies/boundary-readonly-graph-arm.yaml openclaw/policies/ocmcp-graph-arm-readonly.yaml`, then the same with `candidate-bad-arm-readwrite.yaml` | `within_boundary`, then `exceeds_boundary` with a counterexample |
 | 5: report | Open the generated HTML report; show the install command | Both packs in the sidebar with a Low risk badge |
 

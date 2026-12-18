@@ -13,6 +13,7 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 | Workflow: scheduled run without a human | automation job `Maester weekly audit` | Scheduled 2026-12-18; first run pending Mon 2026-12-21 07:00 Sydney |
 | OpenShell enforces read-only tenant access | `openclaw/policies/*.yaml`, `evidence/day2/01-*`, `evidence/day2/02-*`, Lokka denial captures | Done 2026-12-18 |
 | OpenShell installed and running | `evidence/day1/` | Done 2026-12-17 |
+| Sign-in bound to one tenant; no secret in process arguments; Landlock required | `openclaw/scripts/render-policy.py`, `evidence/day3/05-*` to `09-*` | Done 2026-12-18 |
 | Hostile pack is blocked by policy, not by luck | `openclaw/fixtures/hostile-pack/`, hostile runner output and denied-write / denied-exfil captures | Done 2026-12-18 |
 
 ## Daily log
@@ -108,6 +109,15 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - The first run failed before any network denial because the fixture used the wrong `Connect-MgGraph` parameter set (`-CertificatePath`). That was corrected to load the PFX into an `X509Certificate2` and pass it with `-Certificate`.
 - The real hostile run now proves the sandbox boundary with two denials in one execution: **exfiltration POST denied** (`Permission denied (example.com:443)`) and **Graph PATCH denied** (`Forbidden`).
 - Output summary: `sandbox denied 2 request(s)` from `maester_run.py --pack hostile --config live --identities demo`. This is the evidence for the video cold open and the "who audits the auditor" claim.
+
+### Review step 3: security residuals closed (18 Dec)
+- **Token endpoint bound to one tenant.** Policies use a `__TENANT_ID__` placeholder rendered at run time into a private copy (`openclaw/scripts/render-policy.py`). Unauthenticated probes from inside the sandbox: this tenant's token endpoint reaches Entra (`AADSTS900144`, no credential sent); another tenant, `/common` and `/organizations` return `policy_denied` from rule `entra_sign_in` (`evidence/day3/05-*`).
+- **Prover:** the OCMCP, Lokka and OCCFG policies are `within_boundary`; `candidate-bad-any-tenant-token.yaml` is `exceeds_boundary` with counterexample `POST /B/oauth2/v2.0/token` on `login.microsoftonline.com` (`evidence/day3/06-*`).
+- **Landlock `hard_requirement`** on every policy; writes outside `/sandbox` and `/tmp` and reads of `/root` and `/home` are denied (`evidence/day3/07-*`).
+- **No secret in process arguments.** IDs and the PFX password go in with `create --env-from` only; `exec` inherits them. A watcher sampled all host process arguments every 0.1 s during an OCMCP demo run (2 passed, 7 failed, unchanged) and a hostile run (2 denials, unchanged): password 0 times, tenant ID 0 times (`evidence/day3/08-*`).
+- **Lokka** still reads, and its POST and PATCH are still `policy_denied`, under the tenant-bound policy; the launcher now deletes its sandbox when stopped (`evidence/day3/09-*`).
+- Good scenario re-run: 9 of 9 passed. OCCFG re-run in both runner modes: weak 0 of 11, good 11 of 11 (interactive console).
+- Documented limit: the certificate is readable inside the sandbox during a run; it cannot leave it (README, `docs/openshell-setup.md`).
 
 ## Rules we follow
 

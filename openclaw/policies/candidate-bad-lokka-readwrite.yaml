@@ -7,7 +7,7 @@ filesystem_policy:
   # Lokka writes mcp-server.log inside its own install directory; only that one file is writable.
   read_write: [/tmp, /sandbox, /dev/null, /usr/local/lib/node_modules/@merill/lokka/build/mcp-server.log]
 landlock:
-  compatibility: best_effort
+  compatibility: hard_requirement
 network_policies:
   entra_graph_read_only:
     endpoints:

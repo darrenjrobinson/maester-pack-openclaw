@@ -1,0 +1,23 @@
+# captured: 2026-12-18T13:47:32+11:00
+# host:     agenthost
+# command:  openshell-prover check (ocmcp and lokka policies within boundary; any-tenant token candidate exceeds)
+
+== ocmcp-graph-arm-readonly vs boundary-readonly-graph-arm
+result: within_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+
+== lokka-readonly vs boundary-readonly-lokka
+result: within_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+
+== candidate-bad-any-tenant-token vs boundary-readonly-graph-arm
+result: exceeds_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+counterexample: network binary=- ancestor_binary=- binary_identity_required=false host=login.microsoftonline.com:443 destination_ip=::80:0:0:0 trusted_gateway=false protocol=rest method=POST path=/B/oauth2/v2.0/token
+
+== occfg-offline vs boundary-no-network
+result: within_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+
+
+# exit: 0
