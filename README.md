@@ -22,14 +22,31 @@ Maester packs declare what they reach (`Uses` in `maester-pack.json`), and Maest
 
 ## Five-minute try-it path (no tenant, no OpenShell)
 
-If you just want to see the OpenClaw config pack work on a clean machine:
+See the config pack catch a weak OpenClaw setup, using the synthetic snapshots in this repo. Needs PowerShell 7 and git; no tenant, no OpenShell, no sign-in.
 
 ```powershell
-Install-MtPack darrenjrobinson/maester-pack-openclaw/packs/config
-Invoke-Maester -Pack OCCFG -Path .\openclaw\fixtures\snapshot-mixed.json
+Install-Module Maester -RequiredVersion 3.0.0 -Scope CurrentUser -Force   # once
+git clone https://github.com/darrenjrobinson/maester-pack-openclaw
+$repo = (Resolve-Path ./maester-pack-openclaw).Path
+
+Install-MtPack "$repo/packs/config" -AcceptRisk Low -NonInteractive
+$cfg = @{ GlobalSettings = @{ 'OpenClaw.SnapshotPath' = "$repo/openclaw/fixtures/snapshot-mixed.json" } }
+Invoke-Maester -Pack OCCFG -SkipBuiltIn -Config $cfg
 ```
 
-If your Maester version expects the snapshot through settings rather than `-Path`, use the pack's documented setting instead. The goal here is to try the pack logic with the included synthetic fixture, not the full sandbox orchestration.
+Expected: 6 passed, 5 failed against `snapshot-mixed.json`. The pack reads its snapshot from the setting `OpenClaw.SnapshotPath`, passed here with `-Config`. Change the path to `snapshot-weak.json` (all 11 fail) or `snapshot-good.json` (all 11 pass) and run `Invoke-Maester` again to compare. Maester writes its HTML report under `./test-results` and tries to open it in a browser (on a server, add `-NonInteractive` to skip that). `Install-MtPack` records the pack in `~/.maester`.
+
+> **Why `-Config` and not a `maester-config.json` file?** On Maester 3.0.0 we found that after `Install-MtPack` records a pack in `~/.maester/maester-config.json`, `GlobalSettings` from a `maester-config.json` in the current folder did not reach the pack's tests (each test errored with an empty snapshot path). Passing the settings with `-Config`, as a hashtable or a file path, works every time.
+
+**The MCP identity pack without a tenant.** `OCMCP` needs a tenant to run for real, but its pass, fail and investigate logic can be tried offline against fake Graph and Azure data (this is also a CI job):
+
+```powershell
+& "$repo/openclaw/tests/ocmcp-false-pass.ps1"     # 17 cases, expected: 17 of 17 as expected
+```
+
+**Check your own OpenClaw.** On the machine that runs OpenClaw, `python3 -I openclaw/scripts/maester-collect.py --out snapshot.json` writes a redacted snapshot (secret-like values replaced; it runs `openclaw security audit --json` and never `--fix`). Point `OpenClaw.SnapshotPath` at that file. The results describe your real setup, so keep them to yourself.
+
+**Installing from GitHub instead of a clone** (after the `v0.1.0` release): `Install-MtPack darrenjrobinson/maester-pack-openclaw/packs/config -AcceptRisk Low`. Maester installs only releases older than its 72-hour cooldown; add `-IncludeRecent` inside that window. For a public GitHub pack Maester sends one anonymous install event unless `MAESTER_DISABLE_TELEMETRY=1` is set. You still need a snapshot file, from the repo's `openclaw/fixtures/` or the collector.
 
 ## Sandboxed path (the real project)
 

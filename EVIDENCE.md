@@ -16,6 +16,7 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 | Sign-in bound to one tenant; no secret in process arguments; Landlock required | `openclaw/scripts/render-policy.py`, `evidence/day3/05-*` to `09-*` | Done 2026-12-18 |
 | Tests do not pass when they should not | `openclaw/tests/ocmcp-false-pass.ps1` (CI job), `evidence/day3/10-*` to `12-*` | Done 2026-12-18 |
 | Lokka's guardrails are a soft control a client can switch | `openclaw/scripts/lokka-guardrail-probe.py`, `evidence/day3/13-*` | Done 2026-12-18 |
+| Reproducible: the README quick start works on a clean machine | `evidence/day4/01-*` | Done 2026-12-19 from a local copy; GitHub install at release |
 | Hostile pack is blocked by policy, not by luck | `openclaw/fixtures/hostile-pack/`, hostile runner output and denied-write / denied-exfil captures | Done 2026-12-18 |
 
 ## Daily log
@@ -136,6 +137,12 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
   - The same client switched them **off**: the same POST was stopped only by the OpenShell policy (`403 policy_denied`).
 - So the demo claim holds, stated precisely: Lokka marks the switch app-only but does not enforce it. OpenClaw's MCP Apps docs say app-only tools stay out of model tool lists (not separately tested; `openclaw mcp probe` needs the Gateway stopped), and the pack agent's include filter exposes only four Lokka tools, which OCCFG 1013 checks. The sandbox is the control that does not depend on the client.
 - The Lokka sandbox was deleted after each run (0 left).
+
+### Day 4: Sat 19 Dec, README quick start tested on a clean machine
+- The previous quick start (`Invoke-Maester -Pack OCCFG -Path <snapshot>`) was never tested and was wrong: the pack reads its snapshot from the setting `OpenClaw.SnapshotPath`, not from `-Path`.
+- The new quick start was run **verbatim** (only `git clone` replaced by a copy while the repo is private) in a fresh `mcr.microsoft.com/powershell` container with no Maester preinstalled. Results: mixed 6 passed, 5 failed; weak 0 passed, 11 failed; good 11 passed; the offline OCMCP harness 17 of 17; report under `./test-results` (`evidence/day4/01-*`).
+- **Finding (Maester 3.0.0):** after `Install-MtPack` records a pack in `~/.maester/maester-config.json`, the `GlobalSettings` of a `maester-config.json` in the current folder did not reach the pack's tests: all 11 errored with an empty snapshot path, although Maester reported reading config from that folder. Passing `-Config` (hashtable or path) works, so the README uses it and explains why.
+- Still to test at release: the `Install-MtPack darrenjrobinson/maester-pack-openclaw/packs/config` line, which needs the repo public.
 
 ## Rules we follow
 
