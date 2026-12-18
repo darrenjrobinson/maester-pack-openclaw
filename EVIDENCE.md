@@ -14,6 +14,7 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 | OpenShell enforces read-only tenant access | `openclaw/policies/*.yaml`, `evidence/day2/01-*`, `evidence/day2/02-*`, Lokka denial captures | Done 2026-12-18 |
 | OpenShell installed and running | `evidence/day1/` | Done 2026-12-17 |
 | Sign-in bound to one tenant; no secret in process arguments; Landlock required | `openclaw/scripts/render-policy.py`, `evidence/day3/05-*` to `09-*` | Done 2026-12-18 |
+| Tests do not pass when they should not | `openclaw/tests/ocmcp-false-pass.ps1` (CI job), `evidence/day3/10-*` to `12-*` | Done 2026-12-18 |
 | Hostile pack is blocked by policy, not by luck | `openclaw/fixtures/hostile-pack/`, hostile runner output and denied-write / denied-exfil captures | Done 2026-12-18 |
 
 ## Daily log
@@ -118,6 +119,13 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - **Lokka** still reads, and its POST and PATCH are still `policy_denied`, under the tenant-bound policy; the launcher now deletes its sandbox when stopped (`evidence/day3/09-*`).
 - Good scenario re-run: 9 of 9 passed. OCCFG re-run in both runner modes: weak 0 of 11, good 11 of 11 (interactive console).
 - Documented limit: the certificate is readable inside the sandbox during a run; it cannot leave it (README, `docs/openshell-setup.md`).
+
+### Review step 4: false passes closed (18 Dec)
+- **Offline harness** `openclaw/tests/ocmcp-false-pass.ps1`: 17 cases with fake Graph and ARM data, no tenant. The new code gives the expected result in **17 of 17** (`evidence/day3/10-*`); the previous code (commit 493ede1) in **4 of 17**, passing 13 cases it should have failed or flagged (`evidence/day3/11-*`). It now runs in CI as its own job.
+- **1005:** reads assignments at, above (management group, root) and below the subscription, follows transitive group membership, and judges each role by its definition (any non-read action or data action means it can write), so custom roles count. Write at subscription scope or above fails; write only below it, or an unreadable role definition or group list, gives Investigate.
+- **1008 and 1002:** permissions are resolved on every resource, not only Microsoft Graph (application roles on other resources used to be dropped silently). Read-only is an allow-list; recognised writes now include `Directory.AccessAsUser.All`, `User.Invite.All`, `User.EnableDisableAccount.All`, `user_impersonation` and `full_access_as_app`; anything unclassifiable gives Investigate, never a pass.
+- **Found on the way:** `MCP.Server.Access`, the gate scope of the Microsoft MCP Server for Enterprise / IT Admins, is a delegated scope on Microsoft Graph's own service principal. It is on the read allow-list; the client's other scopes bound what the server can do.
+- **Live, in the sandbox:** good 9 of 9; demo 2 passed, 7 failed, unchanged, in both runner modes (`evidence/day3/12-*`). `Test-MtPack`: valid, Risk Low.
 
 ## Rules we follow
 

@@ -1,0 +1,25 @@
+# captured: 2026-12-18T16:28:42+11:00
+# host:     agenthost
+# command:  pwsh -File openclaw/tests/ocmcp-false-pass.ps1 -PackPath <copy of packs/mcp at commit 493ede1>
+
+MISS  MP.OCMCP.1005  expected Failed      got Passed       Contributor inherited from a management group
+MISS  MP.OCMCP.1005  expected Failed      got Passed       User Access Administrator at root scope
+MISS  MP.OCMCP.1005  expected Failed      got Passed       Owner through group membership
+MISS  MP.OCMCP.1005  expected Failed      got Passed       Custom role with a write action at subscription scope
+MISS  MP.OCMCP.1005  expected Investigate got Passed       Contributor on a resource group only
+OK    MP.OCMCP.1005  expected Passed      got Passed       Reader and a data-read role at subscription scope
+MISS  MP.OCMCP.1008  expected Failed      got Passed       Exchange full_access_as_app granted (not a Graph role)
+MISS  MP.OCMCP.1008  expected Investigate got Passed       Graph app role ID not in the catalogue
+MISS  MP.OCMCP.1008  expected Failed      got Passed       ARM user_impersonation delegated
+MISS  MP.OCMCP.1008  expected Failed      got Passed       Directory.AccessAsUser.All delegated
+MISS  MP.OCMCP.1008  expected Failed      got Passed       User.Invite.All application
+MISS  MP.OCMCP.1008  expected Failed      got Passed       Exchange full_access_as_app declared only
+OK    MP.OCMCP.1008  expected Passed      got Passed       Directory.Read.All and User.Read only
+MISS  MP.OCMCP.1002  expected Failed      got Passed       User.EnableDisableAccount.All delegated
+MISS  MP.OCMCP.1002  expected Investigate got Passed       Graph Sites.Selected (scope not classifiable)
+OK    MP.OCMCP.1002  expected Passed      got Passed       Microsoft MCP Server gate scope on Graph with read scopes
+OK    MP.OCMCP.1002  expected Passed      got Passed       MCP server's own scope plus openid and offline_access
+
+4 of 17 cases as expected.
+
+# exit: 1

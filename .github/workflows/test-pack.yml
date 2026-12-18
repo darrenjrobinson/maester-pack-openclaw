@@ -22,3 +22,14 @@ jobs:
           $result = Test-MtPack -Path ./packs/${{ matrix.pack }}
           $result | Format-List | Out-String | Write-Host
           if (-not $result.IsValid) { throw 'Test-MtPack found problems.' }
+
+  false-pass-harness:
+    # Offline regression cases for OCMCP tests 1002, 1005 and 1008: fake Graph and ARM data, no tenant.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: OCMCP false-pass harness
+        shell: pwsh
+        run: |
+          Install-Module Maester -RequiredVersion 3.0.0 -Scope CurrentUser -Force
+          ./openclaw/tests/ocmcp-false-pass.ps1

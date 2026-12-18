@@ -1,0 +1,36 @@
+# captured: 2026-12-18T16:28:44+11:00
+# host:     agenthost
+# command:  maester_run.py --pack ocmcp --identities good; then --identities demo (after the step 4 fixes)
+
+TOTAL: 9 passed, 0 failed, 0 skipped, 0 to investigate, 0 errors, out of 9 tests across 1 pack(s).
+Maester run 20261218-162907  (OpenClaw config: mixed; MCP identities: demo)
+TOTAL: 2 passed, 7 failed, 0 skipped, 0 to investigate, 0 errors, out of 9 tests across 1 pack(s).
+OCMCP, Entra and Azure identities, read-only Graph and ARM sandbox  (18.1s)
+  2 of 9 passed, 7 failed, 0 skipped, 0 to investigate, 0 errors
+  - FAILED MP.OCMCP.1001 [High] MCP OAuth clients are public clients with delegated access only
+      * **Microsoft MCP Client (OpenClaw)**: public client, delegated access only, no credentials.
+      * **openclaw-agent**: **holds application permissions (`Mail.ReadWrite`), which act without a signed-in user; 1 client secret(s); no redirect URI, so it is not an interactive client**.
+  - FAILED MP.OCMCP.1002 [High] MCP OAuth client scopes are read-only
+      * **Microsoft MCP Client (OpenClaw)**: 5 delegated scope(s), none can change anything.
+      * **openclaw-agent** can change things as the signed-in user: `User.ReadWrite.All`
+  - FAILED MP.OCMCP.1003 [Medium] MCP resource apps are hardened
+      * **Demo MCP Resource (OpenClaw)**: single tenant, identifier URI set, 1 scope(s), user assignment required.
+      * **Demo MCP Resource (weak)**: **accepts sign-ins from other tenants (not single tenant); does not require user assignment, so any user in the tenant can obtain a token**.
+  - FAILED MP.OCMCP.1005 [High] Azure identities behind the Azure MCP and Lokka are least privilege
+      * **Lokka (OpenClaw)**: no role that can change resources at subscription scope or above (1 role assignment(s) read, 0 group membership(s) checked).
+      * **Azure MCP (OpenClaw)** holds **Contributor** at subscription scope (directly).
+  - FAILED MP.OCMCP.1007 [Medium] MCP service principals hold no directory roles
+      * **Microsoft MCP Client (OpenClaw)**: no directory role.
+      * **Azure MCP (OpenClaw)**: no directory role.
+      * **Lokka (OpenClaw)**: no directory role.
+      * **openclaw-agent** holds the directory role(s) `Directory Readers`.
+  - FAILED MP.OCMCP.1008 [High] The Lokka app holds no write permissions
+      * **Lokka (OpenClaw)**: read-only. 10 permission entr(ies), all recognised as read-only.
+      * **openclaw-agent** can change the tenant:
+      * declared: `Application: Mail.ReadWrite`, `Delegated: User.ReadWrite.All`
+      * granted: `Application: Mail.ReadWrite`, `Delegated: User.ReadWrite.All`
+  - FAILED MP.OCMCP.1009 [High] The Lokka app uses certificate credentials
+      * **Lokka (OpenClaw)**: certificate only, no secrets.
+      * **openclaw-agent**: **1 client secret(s); no certificate**.
+
+# exit: 0
