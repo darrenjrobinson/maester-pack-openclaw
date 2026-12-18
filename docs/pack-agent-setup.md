@@ -1,6 +1,6 @@
 # Pack agent setup (OpenClaw side)
 
-The pack agent audits with two Maester packs. Its only tools are a read-only Lokka and the audit tool, and every privileged step runs in an OpenShell sandbox that the tool creates.
+The pack agent audits with two Maester packs. Its only tools are a read-only Lokka and the audit tool. On the Anthropic CLI runtime the agent process is not itself inside OpenShell, so every privileged step runs in an OpenShell sandbox that the tool creates.
 
 ```bash
 # 1. The audit tool, as an MCP server owned by the Gateway (no probe while the Gateway runs)
@@ -25,4 +25,4 @@ Credentials, tenant IDs and the Azure subscription are read from a private env f
 
 ## Why the agent is confined this way
 
-On the Anthropic CLI runtime the agent process is not inside a sandbox. Exec is not routed into one, host files were readable before `workspaceOnly` was set, and skills are advertised at sandbox paths the agent cannot open. Confinement therefore comes from the tool allow-list and workspace-only file access, plus the sandboxes the tool creates for each pack. The instructions live in `AGENTS.md` for the same reason: the agent cannot read a skill file from a sandbox path.
+On the Anthropic CLI runtime the agent process is not itself inside OpenShell. Exec is not routed into one, host files were readable before `workspaceOnly` was set, and skills are advertised at sandbox paths the agent cannot open. Confinement therefore comes from the tool allow-list and workspace-only file access, plus the OpenShell sandboxes the tool creates for each pack or hostile-fixture run. The instructions live in `AGENTS.md` for the same reason: the agent cannot read a skill file from a sandbox path.

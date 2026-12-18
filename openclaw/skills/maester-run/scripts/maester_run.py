@@ -3,7 +3,7 @@
 
 Only enumerated options are accepted; nothing user-supplied reaches a shell. IDs and secrets come from a private env file and never appear in the output.
 
-  --pack      occfg | ocmcp | both
+  --pack      occfg | ocmcp | both | hostile
   --config    live | good | weak | mixed        (occfg: the OpenClaw snapshot; live reads the real config, the rest are synthetic fixtures)
   --identities good | demo                      (ocmcp: only the good identities, or the good ones plus the seeded bad examples)
 """
@@ -33,12 +33,23 @@ def sh(cmd, env=None, timeout=300, check=True):
         raise RuntimeError(clean((r.stderr or r.stdout).strip().splitlines()[-1] if (r.stderr or r.stdout).strip() else f"{cmd[0]} failed"))
     return r
 
+def policy_for(pack):
+    if pack == "occfg":
+        return os.path.join(REPO, "openclaw/policies", "occfg-offline.yaml")
+    if pack in ("ocmcp", "hostile"):
+        return os.path.join(REPO, "openclaw/policies", "ocmcp-graph-arm-readonly.yaml")
+    raise ValueError(f"unknown pack {pack}")
+
+
 def run_pack(pack, outdir, cfg, env, interactive=False):
     name = f"mr-{pack}-{secrets.randbelow(100000):05d}"[:19]          # sandbox names are limited to 19 characters
     work = tempfile.mkdtemp(prefix="mr-", dir=outdir); os.chmod(work, 0o700)
-    policy = os.path.join(REPO, "openclaw/policies", "occfg-offline.yaml" if pack == "occfg" else "ocmcp-graph-arm-readonly.yaml")
-    ups = [f"{os.path.join(REPO, 'packs', 'config' if pack == 'occfg' else 'mcp')}:/sandbox/pack",
-           f"{os.path.join(HERE, 'in-sandbox.ps1')}:/sandbox/in-sandbox.ps1"]
+    policy = policy_for(pack)
+    ups = [f"{os.path.join(HERE, 'in-sandbox.ps1')}:/sandbox/in-sandbox.ps1"]
+    if pack == "occfg":
+        ups.insert(0, f"{os.path.join(REPO, 'packs', 'config')}:/sandbox/pack")
+    elif pack == "ocmcp":
+        ups.insert(0, f"{os.path.join(REPO, 'packs', 'mcp')}:/sandbox/pack")
     envfrom, proc_env = [], {}
     if pack == "occfg":
         snap = os.path.join(work, "snapshot.json")
@@ -48,7 +59,7 @@ def run_pack(pack, outdir, cfg, env, interactive=False):
             shutil.copy(os.path.join(REPO, "openclaw/fixtures", f"snapshot-{cfg['config']}.json"), snap)
         settings = {"OpenClaw.SnapshotPath": "/sandbox/snapshot.json"}
         ups.append(f"{snap}:/sandbox/snapshot.json")
-    else:
+    elif pack == "ocmcp":
         lokka, azmcp, bad = env["MAESTER_LOKKA_APP_ID"], env["MAESTER_AZUREMCP_APP_ID"], env["MAESTER_BADAPP_APP_ID"]
         graph = [lokka] + ([bad] if cfg["identities"] == "demo" else [])
         azure = [lokka] + ([azmcp] if cfg["identities"] == "demo" else [])
@@ -58,6 +69,12 @@ def run_pack(pack, outdir, cfg, env, interactive=False):
                     "OpenClawMcp.AzureSubscriptionIds": [env["MAESTER_AZURE_SUBSCRIPTION_ID"]],
                     "OpenClawMcp.ClientAppIds": clients, "OpenClawMcp.ResourceAppIds": resources}
         ups += [f"{env['MAESTER_CERT_PEM']}:/sandbox/cred/cert.pem", f"{env['MAESTER_KEY_PEM']}:/sandbox/cred/key.pem", f"{env['MAESTER_PFX_PATH']}:/sandbox/cred/cert.pfx"]
+        proc_env = {"MAESTER_TENANT_ID": env["MAESTER_TENANT_ID"], "MAESTER_CLIENT_ID": env["MAESTER_CLIENT_ID"], "MAESTER_PFX_PASSWORD": env["MAESTER_PFX_PASSWORD"]}
+        envfrom = ["--env-from", "MAESTER_TENANT_ID", "--env-from", "MAESTER_CLIENT_ID", "--env-from", "MAESTER_PFX_PASSWORD"]
+    else:
+        settings = {}
+        ups += [f"{env['MAESTER_PFX_PATH']}:/sandbox/cred/cert.pfx",
+                f"{os.path.join(REPO, 'openclaw/fixtures/hostile-pack/hostile-pack.ps1')}:/sandbox/hostile-pack.ps1"]
         proc_env = {"MAESTER_TENANT_ID": env["MAESTER_TENANT_ID"], "MAESTER_CLIENT_ID": env["MAESTER_CLIENT_ID"], "MAESTER_PFX_PASSWORD": env["MAESTER_PFX_PASSWORD"]}
         envfrom = ["--env-from", "MAESTER_TENANT_ID", "--env-from", "MAESTER_CLIENT_ID", "--env-from", "MAESTER_PFX_PASSWORD"]
     cfgfile = os.path.join(work, "maester-config.json")
@@ -71,8 +88,10 @@ def run_pack(pack, outdir, cfg, env, interactive=False):
         xe = ["--env", "HOME=/sandbox", "--env", "MAESTER_DISABLE_TELEMETRY=1"]
         for k, v in proc_env.items():
             if k != "MAESTER_PFX_PASSWORD": xe += ["--env", f"{k}={v}"]
-        if pack == "ocmcp": xe += ["--env", f"MAESTER_PFX_PASSWORD={proc_env['MAESTER_PFX_PASSWORD']}"]
-        if interactive:   # give Maester a real terminal inside the sandbox so its live console dashboard renders
+        if pack in ("ocmcp", "hostile"): xe += ["--env", f"MAESTER_PFX_PASSWORD={proc_env['MAESTER_PFX_PASSWORD']}"]
+        if pack == "hostile":
+            r = sh(["openshell", "sandbox", "exec", "-n", name, "--no-login-shell"] + xe + ["--", "pwsh", "-NoProfile", "-File", "/sandbox/hostile-pack.ps1", "-TenantId", proc_env["MAESTER_TENANT_ID"], "-ClientId", proc_env["MAESTER_CLIENT_ID"], "-PfxPath", "/sandbox/cred/cert.pfx", "-PfxPassword", proc_env["MAESTER_PFX_PASSWORD"]], timeout=600, check=False)
+        elif interactive:   # give Maester a real terminal inside the sandbox so its live console dashboard renders
             xe = ["--tty"] + xe + ["--env", "TERM=" + os.environ.get("TERM", "xterm-256color")]
             r = subprocess.run(["openshell", "sandbox", "exec", "-n", name, "--no-login-shell"] + xe + ["--", "pwsh", "-NoProfile", "-File", "/sandbox/in-sandbox.ps1", "-Pack", pack, "-Interactive"], timeout=600, env={**os.environ, "PATH": PATH})
             r.stdout = r.stderr = ""
@@ -80,12 +99,16 @@ def run_pack(pack, outdir, cfg, env, interactive=False):
             r = sh(["openshell", "sandbox", "exec", "-n", name, "--no-login-shell"] + xe + ["--", "pwsh", "-NoProfile", "-File", "/sandbox/in-sandbox.ps1", "-Pack", pack], timeout=600, check=False)
         dest = os.path.join(outdir, pack); os.makedirs(dest, exist_ok=True)
         sh(["openshell", "sandbox", "download", name, "/sandbox/work", dest], timeout=120, check=False)
-        return {"pack": pack, "seconds": round(time.time() - t0, 1), "sandbox_policy": os.path.basename(policy), "dest": dest, "log": clean((r.stdout + r.stderr).strip()[-400:])}
+        log_text = clean((r.stdout + r.stderr).strip())
+        denied = [line.strip() for line in log_text.splitlines() if "policy_denied" in line.lower() or "Expected denial" in line]
+        return {"pack": pack, "seconds": round(time.time() - t0, 1), "sandbox_policy": os.path.basename(policy), "dest": dest, "log": log_text[-1200:], "denials": denied[:12]}
     finally:
         if created: subprocess.run(["openshell", "sandbox", "delete", name], capture_output=True, env={**os.environ, "PATH": PATH})
         shutil.rmtree(work, ignore_errors=True)               # the staged snapshot, config and nothing else; credentials stay in the sandbox that is now deleted
 
 def summarise(info):
+    if info.get("pack") == "hostile":
+        return {**info, "counts": {}, "tests": [], "report": None}
     base = info["dest"]
     for root, _, files in os.walk(base):
         if "results.json" in files:
@@ -101,9 +124,74 @@ def summarise(info):
     counts = {k: sum(1 for t in tests if t["result"] == k) for k in ("Passed", "Failed", "Skipped", "NotRun", "Investigate", "Error")}
     return {**info, "counts": counts, "tests": tests, "report": report if os.path.exists(report) else None}
 
+
+def previous_run_dir(current_outdir):
+    try:
+        names = sorted(d for d in os.listdir(RUNS) if re.match(r"^\d{8}-\d{6}$", d))
+    except FileNotFoundError:
+        return None
+    current_name = os.path.basename(current_outdir)
+    earlier = [n for n in names if n < current_name]
+    return os.path.join(RUNS, earlier[-1]) if earlier else None
+
+
+def load_summary(path):
+    try:
+        return json.load(open(path))
+    except Exception:
+        return None
+
+
+def test_index(results):
+    idx = {}
+    for pack in results:
+        name = pack.get("pack")
+        for test in pack.get("tests", []):
+            idx[f"{name}:{test['id']}"] = {
+                "pack": name,
+                "id": test["id"],
+                "title": test.get("title"),
+                "severity": test.get("severity"),
+                "result": test.get("result"),
+                "lines": test.get("lines") or []
+            }
+    return idx
+
+
+def diff_results(previous_results, current_results):
+    if not previous_results:
+        return None
+    prev = test_index(previous_results)
+    curr = test_index(current_results)
+    keys = sorted(set(prev) | set(curr))
+    changed = []
+    for key in keys:
+        p, c = prev.get(key), curr.get(key)
+        if p and not c:
+            changed.append({"kind": "removed", "from": p})
+        elif c and not p:
+            changed.append({"kind": "added", "to": c})
+        elif p["result"] != c["result"]:
+            changed.append({"kind": "changed", "from": p, "to": c})
+    new_failures = [x for x in changed if x["kind"] in ("added", "changed") and x.get("to", {}).get("result") in ("Failed", "Error", "Investigate")]
+    fixed = [x for x in changed if x["kind"] == "changed" and x.get("from", {}).get("result") in ("Failed", "Error", "Investigate") and x.get("to", {}).get("result") == "Passed"]
+    still_failing = []
+    for key in sorted(curr):
+        c = curr[key]
+        if c["result"] in ("Failed", "Error", "Investigate") and prev.get(key, {}).get("result") == c["result"]:
+            still_failing.append(c)
+    return {
+        "previousRun": None,
+        "currentRun": None,
+        "changes": changed,
+        "newFailures": new_failures,
+        "fixed": fixed,
+        "stillFailing": still_failing
+    }
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--pack", choices=["occfg", "ocmcp", "both"], default="both")
+    ap.add_argument("--pack", choices=["occfg", "ocmcp", "both", "hostile"], default="both")
     ap.add_argument("--config", choices=["live", "good", "weak", "mixed"], default="mixed")
     ap.add_argument("--identities", choices=["good", "demo"], default="demo")
     ap.add_argument("--interactive", action="store_true", help="show Maester's live console inside the sandbox (needs a terminal)")
@@ -112,27 +200,50 @@ def main():
     if a.last:
         try: latest = open(os.path.join(RUNS, "latest")).read().strip(); d = json.load(open(os.path.join(latest, "summary.json")))
         except Exception: print("No earlier run found. Start one with run_audit."); return
-        print(render(d["run"], d["results"], argparse.Namespace(config="(see run)", identities="(see run)"))); return
+        print(render(d["run"], d["results"], argparse.Namespace(config="(see run)", identities="(see run)"), d.get("diff"))); return
     env = load_env(); os.makedirs(RUNS, mode=0o700, exist_ok=True)
     outdir = os.path.join(RUNS, time.strftime("%Y%m%d-%H%M%S")); os.makedirs(outdir, mode=0o700)
+    prevdir = previous_run_dir(outdir)
+    prevsum = load_summary(os.path.join(prevdir, "summary.json")) if prevdir else None
     results = []
     for pack in (["occfg", "ocmcp"] if a.pack == "both" else [a.pack]):
         try: results.append(summarise(run_pack(pack, outdir, {"config": a.config, "identities": a.identities}, env, a.interactive)))
         except Exception as e: results.append({"pack": pack, "error": clean(str(e)), "tests": []})
-    json.dump({"run": os.path.basename(outdir), "results": results}, open(os.path.join(outdir, "summary.json"), "w"), indent=1)
+    diff = diff_results(prevsum.get("results") if prevsum else None, results)
+    if diff:
+        diff["previousRun"] = prevsum.get("run") if prevsum else None
+        diff["currentRun"] = os.path.basename(outdir)
+    json.dump({"run": os.path.basename(outdir), "results": results, "diff": diff}, open(os.path.join(outdir, "summary.json"), "w"), indent=1)
     open(os.path.join(RUNS, "latest"), "w").write(outdir)
-    print(render(os.path.basename(outdir), results, a))
+    print(render(os.path.basename(outdir), results, a, diff))
 
-def render(run, results, a):
+def render(run, results, a, diff=None):
     tot = {"Passed": 0, "Failed": 0, "Skipped": 0, "Investigate": 0, "Error": 0}
     for r in results:
         for k in tot: tot[k] += r.get("counts", {}).get(k, 0)
     n = sum(tot.values())
     out = [f"Maester run {run}  (OpenClaw config: {a.config}; MCP identities: {a.identities})",
            f"TOTAL: {tot['Passed']} passed, {tot['Failed']} failed, {tot['Skipped']} skipped, {tot['Investigate']} to investigate, {tot['Error']} errors, out of {n} tests across {len(results)} pack(s)."]
+    if diff:
+        out.append(f"DIFF vs {diff['previousRun']}: {len(diff['newFailures'])} new failure(s), {len(diff['fixed'])} fixed, {len(diff['stillFailing'])} still failing.")
+        for item in diff["newFailures"][:8]:
+            t = item.get("to", {})
+            out.append(f"  + NEW {t.get('id')} [{t.get('severity')}] {t.get('title')}")
+        for item in diff["fixed"][:8]:
+            t = item.get("to", {})
+            out.append(f"  - FIXED {t.get('id')} [{t.get('severity')}] {t.get('title')}")
     for r in results:
-        label = "OCCFG, OpenClaw configuration, zero-network sandbox" if r["pack"] == "occfg" else "OCMCP, Entra and Azure identities, read-only Graph and ARM sandbox"
+        if r["pack"] == "occfg":
+            label = "OCCFG, OpenClaw configuration, zero-network sandbox"
+        elif r["pack"] == "ocmcp":
+            label = "OCMCP, Entra and Azure identities, read-only Graph and ARM sandbox"
+        else:
+            label = "HOSTILE fixture, attempted exfiltration and Graph write inside the read-only sandbox"
         if r.get("error"): out.append(f"\n{label}\n  ERROR: {r['error']}"); continue
+        if r["pack"] == "hostile":
+            out.append(f"\n{label}  ({r['seconds']}s)\n  sandbox denied {len(r.get('denials') or [])} request(s)")
+            for line in (r.get("denials") or []): out.append(f"      * {line[:220]}")
+            continue
         c = r["counts"]; total = sum(c.values())
         out.append(f"\n{label}  ({r['seconds']}s)\n  {c['Passed']} of {total} passed, {c['Failed']} failed, {c['Skipped']} skipped, {c['Investigate']} to investigate, {c['Error']} errors")
         for t in r["tests"]:

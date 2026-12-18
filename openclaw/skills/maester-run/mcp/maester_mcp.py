@@ -8,15 +8,15 @@ import json, os, subprocess, sys
 RUNNER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts", "maester_run.py")
 TOOLS = [
     {"name": "run_audit",
-     "description": "Audit OpenClaw's configuration (pack OCCFG, run in a zero-network sandbox) and the Entra and Azure identities behind its MCP servers (pack OCMCP, run in a read-only Graph and ARM sandbox). Returns pass and fail counts, the failed tests with reasons, and the path of the HTML report. Takes about 40 seconds for both packs. Read-only: it changes nothing.",
+     "description": "Audit OpenClaw's configuration (pack OCCFG, run in a zero-network sandbox) and the Entra and Azure identities behind its MCP servers (pack OCMCP, run in a read-only Graph and ARM sandbox). Returns pass and fail counts, the failed tests with reasons, the latest diff against the prior run, and the path of the HTML report. Takes about 40 seconds for both packs. Read-only: it changes nothing.",
      "inputSchema": {"type": "object", "properties": {
-         "pack": {"type": "string", "enum": ["both", "occfg", "ocmcp"], "default": "both", "description": "Which pack to run."},
+         "pack": {"type": "string", "enum": ["both", "occfg", "ocmcp", "hostile"], "default": "both", "description": "Which pack to run."},
          "config": {"type": "string", "enum": ["mixed", "good", "weak", "live"], "default": "mixed", "description": "OpenClaw configuration to audit: three synthetic examples, or live for the real configuration (redacted before the sandbox sees it)."},
          "identities": {"type": "string", "enum": ["demo", "good"], "default": "demo", "description": "MCP identities to audit: demo includes the seeded bad examples; good only the clean ones."}},
          "additionalProperties": False}},
-    {"name": "last_results", "description": "Show the summary of the most recent Maester audit without running a new one.",
+    {"name": "last_results", "description": "Show the summary of the most recent Maester audit, including its diff against the previous run, without running a new one.",
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}}]
-ENUMS = {"pack": {"both", "occfg", "ocmcp"}, "config": {"mixed", "good", "weak", "live"}, "identities": {"demo", "good"}}
+ENUMS = {"pack": {"both", "occfg", "ocmcp", "hostile"}, "config": {"mixed", "good", "weak", "live"}, "identities": {"demo", "good"}}
 
 def call(name, args):
     if name == "last_results": cmd = [sys.executable, "-I", RUNNER, "--last"]

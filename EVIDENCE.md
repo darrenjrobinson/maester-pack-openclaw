@@ -6,13 +6,14 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 
 | Claim | Proof | Status |
 |---|---|---|
-| Tools: skills call `pwsh`/Maester | `evidence/day*/` transcripts and video | Pending (Day 2+) |
-| Packs are valid and low risk | `Test-MtPack` output, CI run | Done for scaffolds (D1) |
-| State: each run is compared with the previous | stored result files and `maester-diff` output | Pending (Day 4) |
-| Coordination: run, diff, triage in one chain | automation run record | Pending (Day 5) |
-| Workflow: scheduled run without a human | `openclaw cron runs` output | Pending (Day 5) |
-| OpenShell enforces read-only tenant access | policy file and denied-write capture | Pending (Day 2/5) |
+| Tools: OpenClaw runs Maester in sandboxes, not just shell scripts beside it | `openclaw/skills/maester-run/`, `evidence/day3/01-*`, `docs/pack-agent-setup.md` | Done 2026-12-18 |
+| Packs are valid and low risk | `Test-MtPack` output, CI run, report screenshots | Done 2026-12-18 |
+| State: each run is compared with the previous | `openclaw/skills/maester-run/scripts/maester_run.py`, stored `summary.json` with `diff` | Done 2026-12-18 |
+| Coordination: run, diff, report in one chain | `maester_run.py`, MCP tool `run_audit`, stored run summaries | Done 2026-12-18 |
+| Workflow: scheduled run without a human | automation job `Maester weekly audit` | Scheduled 2026-12-18; first run pending Mon 2026-12-21 07:00 Sydney |
+| OpenShell enforces read-only tenant access | `openclaw/policies/*.yaml`, `evidence/day2/01-*`, `evidence/day2/02-*`, Lokka denial captures | Done 2026-12-18 |
 | OpenShell installed and running | `evidence/day1/` | Done 2026-12-17 |
+| Hostile pack is blocked by policy, not by luck | `openclaw/fixtures/hostile-pack/`, hostile runner output and denied-write / denied-exfil captures | Done 2026-12-18 |
 
 ## Daily log
 
@@ -95,6 +96,18 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - **Update, later on 18 Dec:** the repo owner gave the bad-example app a delegated `User.ReadWrite.All` and the Directory Readers role. `1002` and `1007` now fail on them, so the demo scenario shows 7 failures and 2 passes for `OCMCP`, and the full sandboxed run of both packs shows 8 passed and 12 failed out of 20 (`evidence/day3/03-*`, `04-*`).
 - **Regression caught:** when the `--interactive` option was added, the default mode broke (an array splat passed `-NonInteractive` as a positional string) and both packs returned no results. Only the interactive path had been re-tested. The fix is a hashtable splat, and both modes are now tested after every change to the runner.
 - The mixed OpenClaw fixture now contains the deprecated Microsoft endpoint with no tool filter, so `OCCFG` `1013` and `1014` fail on it, next to a correctly filtered `microsoft-admin` entry that passes.
+
+### Weekly automation and run diff (18 Dec)
+- `maester_run.py` now stores a diff in each run summary: new failures, fixed tests and still-failing tests, compared with the previous stored run in `~/.local/share/marvin/maester-runs`.
+- The MCP wrapper now advertises that `run_audit` and `last_results` include the diff against the prior run, so the agent can report changes instead of repeating the whole world.
+- A real OpenClaw automation job, **Maester weekly audit**, is saved and enabled for **07:00 every Monday, Australia/Sydney**. It runs `maester_run.py --pack both --config live --identities demo`, suppresses delivery when there are no new failures and no fixes, and wakes this conversation only on change or failure.
+- The job's first scheduled run is pending on Monday 21 Dec 2026 at 07:00 Sydney. Until then, the workflow is implemented and scheduled but not yet evidenced by a completed unattended run.
+
+### Hostile pack fixture proven (18 Dec)
+- The hostile fixture under `openclaw/fixtures/hostile-pack/` is now wired into `maester_run.py` as `--pack hostile` and exposed through the MCP wrapper as `pack: hostile`.
+- The first run failed before any network denial because the fixture used the wrong `Connect-MgGraph` parameter set (`-CertificatePath`). That was corrected to load the PFX into an `X509Certificate2` and pass it with `-Certificate`.
+- The real hostile run now proves the sandbox boundary with two denials in one execution: **exfiltration POST denied** (`Permission denied (example.com:443)`) and **Graph PATCH denied** (`Forbidden`).
+- Output summary: `sandbox denied 2 request(s)` from `maester_run.py --pack hostile --config live --identities demo`. This is the evidence for the video cold open and the "who audits the auditor" claim.
 
 ## Rules we follow
 

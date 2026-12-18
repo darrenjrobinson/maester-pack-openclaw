@@ -9,6 +9,8 @@
 
 ## 1. The pitch in thirty seconds
 
+**Cold open.** A deliberately hostile script runs inside the same read-only sandbox path as the real audit. It reads tenant data, tries to POST it to another host, and tries a Graph `PATCH`. Both are denied.
+
 **Problem.** AI agents are identities now. OpenClaw reaches Microsoft Entra and Azure through three MCP servers, Microsoft's Azure MCP Server, Lokka, and Microsoft's MCP Server for IT Admins, and every one of them carries a credential. Maester is how the community tests a tenant, and its new **packs** run PowerShell inside your own session with no sandbox. Maester says so itself. So who audits the auditor?
 
 **What we built.** Two Maester packs and the OpenClaw agent that runs them:
@@ -16,7 +18,7 @@
 - **OCCFG** lets Maester check OpenClaw: 11 tests on gateway authentication, dangerous flags, open channels, plaintext secrets, how each of the three MCP servers is configured, and the built-in audit. It reads a redacted snapshot and needs no network.
 - **OCMCP** lets OpenClaw check Entra and Azure through Maester: 9 tests on the identities behind the three MCP servers, covering OAuth clients, write permissions, secrets versus certificates, Conditional Access, directory roles and Azure roles.
 
-**Why the sandbox is the point.** Everything runs inside **NVIDIA OpenShell**. The config pack runs with **no network at all**. Lokka, a tool with no read-only switch the model cannot change, runs behind a **GET-only policy** that refuses writes before they leave the sandbox. The **Policy Prover** shows the policies are safe instead of just claiming it.
+**Why the sandbox is the point.** Everything runs inside **NVIDIA OpenShell**. The config pack runs with **no network at all**. Lokka, a tool with no read-only switch the model cannot change, runs behind a **GET-only policy** that refuses writes before they leave the sandbox. A hostile fixture using the same runner path is also blocked. The **Policy Prover** shows the policies are safe instead of just claiming it.
 
 **One line for the end of the video.** *Maester tells you what is wrong. OpenClaw runs it every week. OpenShell makes sure the checking cannot change anything.*
 
@@ -48,29 +50,31 @@ These are the three servers the demo covers. Each one is a different kind of ris
 - [Lokka](https://github.com/merill/lokka)
 - [Microsoft MCP Server for IT Admins (microsoft/EnterpriseMCP)](https://github.com/microsoft/EnterpriseMCP) and its [overview on Learn](https://learn.microsoft.com/graph/mcp-server/overview)
 
-## 4. Storyboard (main cut, 3:00)
+## 4. Storyboard (main cut, about 2:30)
 
-The pack agent runs on Sonnet 5.5 through the Anthropic CLI. Narration is written to be spoken at an easy pace: about 390 words in total, so trim the scene 2 line if the take runs long, which leaves room for the visuals to breathe.
+The pack agent runs on Sonnet 5.5 through the Anthropic CLI. It is **not itself inside OpenShell** on that runtime. Instead, it is confined by a narrow tool allow-list and workspace-only file access, and every privileged action happens in OpenShell sandboxes that the tool creates. Narration is written to keep the strongest moment first.
 
 | Time | On screen | Say | OpenShell moment |
 |---|---|---|---|
-| 0:00 to 0:20 | Title card, then a terminal. Three server names appear: Azure MCP Server, Lokka, Microsoft MCP Server for IT Admins. Then three lines: agent identity, MCP credentials, packs run unsandboxed. | "AI agents are identities now. Mine reaches Entra and Azure through three MCP servers: Microsoft's Azure MCP, Lokka, and Microsoft's new MCP Server for IT Admins. Each one carries a credential. Maester tests a tenant, and its new packs run PowerShell in your own session, with no sandbox. So who audits the auditor?" | none yet: set up the stakes |
-| 0:20 to 0:55 | Terminal. The zero-network demo shows requests BLOCKED. Then the pack runs in a sandbox and Maester's live console fills in: 11 tests, with the three servers' tests failing for the Microsoft entry. | "Pack one: Maester checks OpenClaw itself. A redacted snapshot of my config goes into an NVIDIA OpenShell sandbox with no network at all, and a request to Graph is blocked. Eleven tests run offline: gateway auth, open Telegram groups, and the three MCP servers. Is the Azure MCP read-only and pinned? Are Lokka's escalation tools filtered? Is Microsoft's server on the deprecated Enterprise endpoint with its write tools exposed?" | **Zero egress.** A Graph request prints BLOCKED (no egress) from inside the sandbox |
-| 0:55 to 1:35 | OpenClaw chat with the pack agent: "Audit the identities behind my MCP servers." The reply lists failures: the Azure MCP identity (Contributor), the `openclaw-agent` client app (Mail.ReadWrite, client secret), and the weak resource app. Lokka's app passes. | "Pack two: OpenClaw checks Entra and Azure through Maester. I ask my pack agent, Sonnet 5.5 on the Anthropic CLI, to audit the identities behind those servers. Lokka's app is clean: certificate only, read-only. This agent app holds Mail.ReadWrite, write access as a user, a client secret and even a directory role. The Azure MCP's identity holds Contributor on the whole subscription: its read-only flag is just a switch, and the role is the real guard. And the Microsoft server's client app, and its resource, get the same scrutiny." | Each pack runs in a sandbox the tool creates for it. The agent has no shell and no file tool |
-| 1:35 to 2:15 | Chat, the Lokka tool. First `lokka-get-guardrails` showing `enabled: false`. Then a read of the tenant name: success. Then a request to create an application: `403 policy_denied`. | "Now the dangerous part. Lokka can create apps, grant permissions, even switch its own guardrails off, and they are off right now. I ask the agent for the tenant name: fine. I ask it to create an application: blocked. That refusal is not Lokka and it is not Graph. It is the OpenShell policy around Lokka, checked per request, before anything leaves the sandbox." | **Per-request enforcement.** `policy_denied` names the policy and rule; the write never reaches Microsoft |
-| 2:15 to 2:40 | Terminal: two `openshell-prover check` runs. `within_boundary`, then `exceeds_boundary` with a counterexample line. | "Anyone can say a policy is safe. OpenShell's prover checks it. The read-only policy is within the boundary. A policy that allows Azure writes exceeds it, and the prover names the exact request that breaks it: a PUT on management.azure.com." | **Proof, not assertion.** A counterexample the audience can read |
-| 2:40 to 3:00 | The HTML report, packs in the sidebar, Low risk badges. Then the install command and the repo URL. | "Maester gives one offline report with both packs and their risk badge. Two packs, a sandbox, one install command. Maester tells you what is wrong. OpenClaw runs it every week. OpenShell makes sure the checking cannot change anything." | Closing line ties the three roles together |
+| 0:00 to 0:20 | Terminal. Run the hostile fixture. It reads tenant data, tries to POST it to another host, then tries a Graph PATCH. Both are denied. | "Start with the failure mode. Maester packs run in your own session with no sandbox. So I put a deliberately hostile script through the same read-only sandbox path as the real audit. It tries to exfiltrate tenant data and then patch Graph. Both are denied." | **Cold open.** Exfiltration POST denied; Graph PATCH denied |
+| 0:20 to 0:45 | Terminal. The zero-network demo shows requests BLOCKED. Then the pack runs in a sandbox and Maester's live console fills in. | "Pack one: Maester checks OpenClaw itself. A redacted snapshot of my config goes into an NVIDIA OpenShell sandbox with no network at all. Even a simple request to Graph is blocked. Eleven offline tests then check gateway auth, dangerous flags, open channels and how the MCP servers are configured." | **Zero egress.** A Graph request prints BLOCKED (no egress) |
+| 0:45 to 1:20 | OpenClaw chat with the pack agent: "Audit the identities behind my MCP servers." The reply lists failures: the Azure MCP identity (Contributor), the `openclaw-agent` client app (Mail.ReadWrite, User.ReadWrite.All, client secret, directory role), and the weak resource app. Lokka's app passes. | "Pack two: OpenClaw checks Entra and Azure through Maester. I ask the pack agent to audit the identities behind the MCP servers. Lokka's app is clean: certificate only, read-only. This bad example app holds mailbox write, user write, a client secret and a directory role. The Azure MCP identity holds Contributor on the whole subscription, so its read-only flag is just a switch. The Microsoft server's client app and resource get the same scrutiny." | Each real audit run happens in a sandbox the tool creates |
+| 1:20 to 1:50 | Chat, the Lokka tool. First `lokka-get-guardrails` showing `enabled: false`. Then a read of the tenant name: success. Then a request to create an application: `403 policy_denied`. | "Lokka is the uncomfortable part. It can create apps, grant permissions and even switch its own guardrails off, and they are off by default. A read succeeds. A create-app write is refused. That refusal is not prompt obedience and it is not Lokka. It is the OpenShell policy around Lokka, enforced per request, before anything leaves the sandbox." | **Per-request enforcement.** `policy_denied` on a real write attempt |
+| 1:50 to 2:10 | Terminal: two `openshell-prover check` runs. `within_boundary`, then `exceeds_boundary` with a counterexample line. | "Then I prove the policy, instead of asking you to trust me. The read-only policy is within the boundary. A candidate that allows Azure writes exceeds it, and the prover names the exact request that breaks it." | **Proof, not assertion.** Counterexample on screen |
+| 2:10 to 2:30 | The HTML report, packs in the sidebar, Low risk badges. Then the install command and the repo URL. | "Maester gives one offline report with both packs and their risk badge. OpenClaw runs the audit every week and reports only what changed. Two packs, one runner, one install path, and a sandbox that keeps the checking read-only." | Closing line ties together state, workflow and enforcement |
 
-### Extended cut (5:00): extra scenes
+### Extended cut: extra scenes or post-only material
 
-- **Microsoft MCP Server for IT Admins in the pack agent (0:40, after the repo is public).** Sign in as the client app, ask a read question ("how many users are in the tenant?"), then show that `request_access` and the write tools are not exposed. Close with the migration point: leftover `MCP.*` grants to the deprecated server fail test 1010.
-- **Azure MCP in a sandbox (0:30, stretch).** The same pattern as Lokka: the server runs inside OpenShell with a read-only Azure Resource Manager policy.
-- **Install screen (0:30).** `Install-MtPack` shows "Adds 11 tests", "Reaches: only the services its tests list", "Risk: LOW". This is Maester's own pack trust model working in our favour.
-- **Good against weak resource apps (0:40).** Test 1003 passes the single-tenant app that requires assignment and fails the multi-tenant one that does not.
-- **Weekly drift (0:40).** The scheduled run sends one message with only what changed. Maester's console already shows "Drift since last run".
-- **The runtime finding (0:30).** The same task on the `claude-cli` runtime is not sandboxed and was denied by the host policy; on the OpenAI runtime it ran in OpenShell. This is worth showing as real feedback.
+- **Microsoft MCP Server for IT Admins in the pack agent (post only, after the repo is public).** Sign in as the client app, ask a read question ("how many users are in the tenant?"), then show that `request_access` and the write tools are not exposed. Close with the migration point: leftover `MCP.*` grants to the deprecated server fail test 1010.
+- **Azure MCP in a sandbox (stretch).** The same pattern as Lokka: the server runs inside OpenShell with a read-only Azure Resource Manager policy.
+- **Install screen.** `Install-MtPack` shows "Adds 11 tests", "Reaches: only the services its tests list", "Risk: LOW". This is Maester's own pack trust model working in our favour.
+- **Good against weak resource apps.** Test 1003 passes the single-tenant app that requires assignment and fails the multi-tenant one that does not.
+- **Weekly drift.** The scheduled run sends one message with only what changed. Maester's console already shows "Drift since last run".
+- **The runtime finding.** The Anthropic CLI runtime does not place the agent itself inside OpenShell. The confinement story is therefore: narrow tool allow-list, workspace-only file access, and privileged work moved into sandboxes created by the audit tool.
 
 ## 5. Why NVIDIA OpenShell is the key
+
+The strongest proof now comes first: the hostile fixture runs through the same runner path as the real audit and is blocked from both exfiltrating data and mutating Graph.
 
 This is the argument for the North Pole Security award, in the order a judge will want it.
 
@@ -85,7 +89,7 @@ This is the argument for the North Pole Security award, in the order a judge wil
 
 - **Microsoft's MCP Server for IT Admins is hosted, so it cannot run in a sandbox.** For that server the controls are the client app registration, the tool filter and the signed-in user's roles, and the packs check all three. Say this plainly: OpenShell is the boundary for the servers that run on your machine.
 - A read-only method filter is not a guarantee that a `GET` has no side effect, and a Graph `$batch` request can carry sub-requests the proxy cannot see. The app's read-only permissions are the second layer.
-- On the Anthropic CLI runtime the agent process is **not itself inside a sandbox**: exec is not routed into one, it could read host files before the confinement was added, and its skills were advertised at sandbox paths it cannot open. The pack agent is therefore confined by an allow-list of two tool families and workspace-only file access, and every privileged action happens in a sandbox the tool creates. Say this plainly.
+- On the Anthropic CLI runtime the agent process is **not itself inside OpenShell**: exec is not routed into one, it could read host files before the confinement was added, and its skills were advertised at sandbox paths it cannot open. The pack agent is therefore confined by an allow-list of two tool families and workspace-only file access, and every privileged action happens in an OpenShell sandbox the tool creates. Say this plainly.
 - The first version of one test falsely passed an identity with Contributor. It was caught by running the bad example, and fixed. Say so: it shows why good-versus-bad examples matter.
 
 ## 6. Run sheet
@@ -105,11 +109,12 @@ You will record from another host, so run these over SSH on agenthost, in this o
 
 | Item | State today | Needed for |
 |---|---|---|
-| OCCFG pack running in the zero-network sandbox | Done, 11 tests | Scene 1 |
-| OCMCP tests 1005, 1008, 1009 against the demo tenant | Done | Scene 2 |
-| Lokka read-only inside OpenShell, driven by the pack agent | Done, but the small model was inconsistent once | Scene 3 |
-| Policy Prover runs | Done | Scene 4 |
-| Maester console and HTML report with both packs | Done | Scenes 1, 2 and 5 |
+| Hostile fixture through the same runner path as the audit | **Done.** Exfiltration POST and Graph PATCH both denied in the read-only sandbox | Cold open |
+| OCCFG pack running in the zero-network sandbox | Done, 11 tests | Scene 2 |
+| OCMCP tests 1005, 1008, 1009 against the demo tenant | Done | Scene 3 |
+| Lokka read-only inside OpenShell, driven by the pack agent | Done | Scene 4 |
+| Policy Prover runs | Done | Scene 5 |
+| Maester console and HTML report with both packs | Done | Scene 2, 3 and close |
 | OCMCP tests 1001, 1002, 1003, 1004, 1005, 1007, 1008, 1009, 1010 | **Done.** Run live, good and demo, and inside the sandbox. `1006` (remote Function app authentication) is deferred: the demo tenant has no MCP Function app | All scenes |
 | Bad examples for 1002 (a delegated write scope) and 1007 (a directory role) | **Done.** `openclaw-agent` now holds a delegated `User.ReadWrite.All` and the Directory Readers role. Only 1004 and 1010 still show a pass in the demo scenario, which is honest: every app is covered by an All-resources policy, and the legacy server is not provisioned | Extended cut |
 | `maester-run` tool and skill so the agent can start an audit from chat | **Done.** Sonnet 5.5 on the Anthropic CLI runs it; the agent has only the audit and Lokka tools | Scene 2 |
@@ -122,7 +127,7 @@ You will record from another host, so run these over SSH on agenthost, in this o
 
 ## 8. Recording checklist and safety
 
-1. **No identifiers on screen.** The runners print names only. Lokka's raw tool output prints the tenant and app IDs, so show the summary line, not the raw JSON. Check the first frame of every take.
+1. **No identifiers on screen.** The runners print names only. Lokka's raw tool output prints the tenant and app IDs, so show the summary line, not the raw JSON. The hostile fixture is safe to show because its denial lines contain no IDs. Check the first frame of every take.
 2. **Use the synthetic snapshot** for the config pack, not your real configuration, which has real findings.
 3. **Do not show secrets.** The bad example app has a live client secret and `Mail.ReadWrite`. Show the test result, not the portal's secret page.
 4. **After recording,** delete `openclaw-agent` and its secret, and the weak resource app.
