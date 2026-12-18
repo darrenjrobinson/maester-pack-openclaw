@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maester packs for OpenClaw, made safe by NVIDIA OpenShell</title>
+<style>
+  :root {
+    --bg: #0f1720; --panel: #16212c; --ink: #e6edf3; --muted: #9fb0c0; --line: #3a4a5a;
+    --agent: #6aa9ff; --sandbox: #3fb68b; --zone: #3fb68b; --ext: #c9a227; --risk: #e5534b; --store: #a58bdf;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif; }
+  header { display: flex; align-items: baseline; gap: 16px; padding: 14px 24px 4px; }
+  header h1 { font-size: 20px; margin: 0; font-weight: 650; }
+  header span { color: var(--muted); font-size: 14px; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 24px; }
+  nav button { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+  nav button.on { border-color: var(--agent); background: #1d3350; }
+  nav .hint { color: var(--muted); font-size: 13px; align-self: center; margin-left: auto; }
+  main { padding: 0 24px 18px; }
+  svg { width: 100%; height: auto; display: block; background: var(--panel); border-radius: 10px; }
+  .caption { display: grid; grid-template-columns: 1.1fr 1.4fr 0.8fr; gap: 18px; margin-top: 12px; background: var(--panel); border-radius: 10px; padding: 14px 18px; }
+  .caption h2 { margin: 0 0 4px; font-size: 17px; }
+  .caption .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+  .caption p { margin: 0; }
+  .caption .say { font-style: italic; }
+  .caption code { color: var(--muted); font-size: 13px; }
+  /* svg */
+  .node rect { rx: 8; ry: 8; stroke-width: 1.5; fill: #1b2733; }
+  .node text { fill: var(--ink); font-size: 14px; }
+  .node .sub { fill: var(--muted); font-size: 12px; }
+  .node.agent rect { stroke: var(--agent); }
+  .node.sandbox rect { stroke: var(--sandbox); }
+  .node.ext rect { stroke: var(--ext); }
+  .node.risk rect { stroke: var(--risk); stroke-dasharray: 5 4; }
+  .node.store rect { stroke: var(--store); }
+  .node, .edge, .badge { transition: opacity .35s; }
+  .dim { opacity: .14; }
+  .node.hot rect { stroke-width: 3; }
+  .zone { fill: none; stroke: var(--zone); stroke-width: 2; stroke-dasharray: 8 6; }
+  .zonelabel { fill: var(--zone); font-size: 13px; font-weight: 600; }
+  .outside { fill: none; stroke: var(--agent); stroke-width: 1.5; stroke-dasharray: 3 5; }
+  .outsidelabel { fill: var(--agent); font-size: 12px; }
+  .edge path { fill: none; stroke-width: 2.2; }
+  .edge.ok path { stroke: #7f93a6; }
+  .edge.allow path { stroke: var(--sandbox); }
+  .edge.deny path { stroke: var(--risk); stroke-dasharray: 7 5; }
+  .edge text { font-size: 12px; fill: var(--muted); }
+  .edge.deny text { fill: var(--risk); }
+  .edge.allow text { fill: var(--sandbox); }
+  .badge circle { fill: var(--risk); }
+  .badge text { fill: #fff; font-size: 14px; font-weight: 700; }
+  .flow path { stroke-dasharray: 6 10; animation: flow 1.2s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -32; } }
+  @media (prefers-reduced-motion: reduce) { .flow path { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Maester packs for OpenClaw</h1>
+  <span>Two-way checks, each run inside an NVIDIA OpenShell sandbox</span>
+</header>
+<nav id="nav"><span class="hint">Keys: ← → or 0–6</span></nav>
+<main>
+  <svg id="d" viewBox="0 0 1280 600" role="img" aria-labelledby="t">
+    <title id="t">Architecture: OpenClaw pack agent, maester-run, three OpenShell sandboxes, Microsoft Graph, Azure Resource Manager and Entra sign-in</title>
+    <defs>
+      <marker id="a-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7f93a6"/></marker>
+      <marker id="a-allow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3fb68b"/></marker>
+    </defs>
+    <g id="zones"></g>
+    <g id="edges"></g>
+    <g id="nodes"></g>
+  </svg>
+  <section class="caption">
+    <div><div class="k">Scene</div><h2 id="c-title"></h2><p id="c-what"></p></div>
+    <div><div class="k">Say</div><p class="say" id="c-say"></p></div>
+    <div><div class="k">Proof in the repo</div><p id="c-proof"></p></div>
+  </section>
+</main>
+<script>
+// ---------- layout (viewBox 1280 x 600) ----------
+const N = {
+  trigger: { x: 30,  y: 24,  w: 270, h: 54, cls: 'agent', t: 'Trigger', s: 'Weekly automation (Mon 07:00) or chat' },
+  agent:   { x: 30,  y: 104, w: 270, h: 96, cls: 'agent', t: 'Pack agent  maesterpack', s: ['Sonnet 5.5 on the Anthropic CLI', 'tools: maester__*, lokka__* only', 'files: own workspace only'] },
+  run:     { x: 30,  y: 226, w: 270, h: 82, cls: 'agent', t: 'maester-run  (run_audit)', s: ['one fresh sandbox per pack', 'renders policy for this tenant', 'diffs against the last run'] },
+  snap:    { x: 30,  y: 352, w: 270, h: 60, cls: 'store', t: 'Redacted config snapshot', s: 'secrets replaced, no live config' },
+  report:  { x: 30,  y: 444, w: 270, h: 60, cls: 'store', t: 'Maester report + diff', s: 'only changes are reported' },
+  occfg:   { x: 384, y: 58,  w: 400, h: 82, cls: 'sandbox', t: 'OCCFG sandbox: Maester checks OpenClaw', s: ['11 offline tests on the snapshot', 'egress: NONE'] },
+  ocmcp:   { x: 384, y: 172, w: 400, h: 96, cls: 'sandbox', t: 'OCMCP sandbox: OpenClaw checks Entra + Azure', s: ['9 tests on the MCP identities (also runs the hostile pack)', 'GET Graph + ARM; token POST for THIS tenant only', 'Landlock: hard_requirement'] },
+  lokka:   { x: 384, y: 300, w: 400, h: 84, cls: 'sandbox', t: 'Lokka 2.2.0 sandbox (MCP server)', s: ['4 of 31 tools exposed to the agent', 'GET Graph + ARM only; guardrails are soft'] },
+  prover:  { x: 384, y: 418, w: 400, h: 66, cls: 'sandbox', t: 'openshell-prover', s: 'policy within boundary? or a counterexample' },
+  graph:   { x: 990, y: 170, w: 260, h: 56, cls: 'ext', t: 'Microsoft Graph', s: 'Entra apps, grants, roles, CA' },
+  arm:     { x: 990, y: 246, w: 260, h: 56, cls: 'ext', t: 'Azure Resource Manager', s: 'role assignments' },
+  login:   { x: 990, y: 322, w: 260, h: 56, cls: 'ext', t: 'Entra sign-in, this tenant', s: 'certificate, app-only' },
+  exfil:   { x: 990, y: 58,  w: 260, h: 56, cls: 'risk', t: 'example.com', s: 'where a hostile pack sends data' },
+  other:   { x: 990, y: 418, w: 260, h: 56, cls: 'risk', t: 'Another tenant, /common', s: 'sign-in somewhere else' },
+};
+const BOUND = 826;   // the zone edge: denied requests stop here
+// edges: kind ok (control flow), allow (permitted egress), deny (refused by OpenShell)
+const E = {
+  e_trig:   { a: 'trigger', b: 'agent', kind: 'ok' },
+  e_run:    { a: 'agent', b: 'run', kind: 'ok', label: 'run_audit' },
+  e_snap:   { a: 'snap', b: 'occfg', kind: 'ok', via: [[340, 382], [340, 112]] },
+  e_r_occ:  { a: 'run', b: 'occfg', kind: 'ok', via: [[330, 250], [330, 92]] },
+  e_r_mcp:  { a: 'run', b: 'ocmcp', kind: 'ok', via: [[350, 270], [350, 220]] },
+  e_a_lok:  { a: 'agent', b: 'lokka', kind: 'ok', via: [[318, 180], [318, 342]] },
+  e_report: { a: 'run', b: 'report', kind: 'ok', side: 'down' },
+  e_occ_g:  { a: 'occfg', y: 100, kind: 'deny', label: 'any request|BLOCKED' },
+  e_mcp_g:  { a: 'ocmcp', b: 'graph', kind: 'allow', label: 'GET', sy: 184 },
+  e_mcp_a:  { a: 'ocmcp', b: 'arm', kind: 'allow', label: 'GET', sy: 236 },
+  e_mcp_l:  { a: 'ocmcp', b: 'login', kind: 'allow', label: 'token, this tenant', sy: 258 },
+  e_mcp_x:  { a: 'ocmcp', y: 176, kind: 'deny', label: 'POST example.com|DENIED', toY: 86 },
+  e_mcp_p:  { a: 'ocmcp', y: 214, kind: 'deny', label: 'PATCH Graph|policy_denied', toY: 226 },
+  e_mcp_o:  { a: 'ocmcp', y: 264, kind: 'deny', label: 'token, other tenant|policy_denied', toY: 446 },
+  e_lok_g:  { a: 'lokka', b: 'graph', kind: 'allow', label: 'GET' },
+  e_lok_p:  { a: 'lokka', y: 362, kind: 'deny', label: 'POST /applications|policy_denied' },
+};
+const SCENES = [
+  { title: 'Overview', nodes: '*', edges: ['e_trig', 'e_run', 'e_snap', 'e_r_occ', 'e_r_mcp', 'e_a_lok', 'e_report', 'e_mcp_g', 'e_mcp_a', 'e_mcp_l', 'e_lok_g'],
+    what: 'OpenClaw orchestrates; every privileged step runs inside an OpenShell sandbox with its own policy. The agent itself is outside OpenShell and is confined by its tool allow-list.',
+    say: 'Maester packs run in your own session with no sandbox. Here OpenClaw runs them, and NVIDIA OpenShell is the boundary around every run.',
+    proof: 'docs/demo-script.md, openclaw/policies/' },
+  { title: '1. Cold open: a hostile pack', nodes: ['agent', 'run', 'ocmcp', 'graph', 'login', 'exfil'], hot: ['ocmcp', 'exfil'], edges: ['e_run', 'e_r_mcp', 'e_mcp_g', 'e_mcp_l', 'e_mcp_x', 'e_mcp_p'],
+    what: 'A deliberately hostile script goes through the same runner and policy as the real audit. It reads tenant data, then tries to send it to example.com and to patch Graph.',
+    say: 'I put a hostile script through the same read-only sandbox as the real audit. It tries to exfiltrate tenant data and then patch Graph. Both are denied.',
+    proof: 'openclaw/fixtures/hostile-pack/, evidence/day3/08-*' },
+  { title: '2. Maester checks OpenClaw (OCCFG)', nodes: ['run', 'snap', 'occfg', 'report', 'graph', 'exfil'], hot: ['occfg', 'snap'], edges: ['e_snap', 'e_r_occ', 'e_occ_g', 'e_report'],
+    what: 'A redacted snapshot of the OpenClaw config goes into a sandbox with no network at all. Eleven offline tests: gateway auth, dangerous flags, open channels, MCP server settings.',
+    say: 'Pack one: Maester checks OpenClaw itself, from a redacted snapshot, in a sandbox with no network at all. Even a request to Graph is blocked.',
+    proof: 'packs/config/, evidence/day3/07-*' },
+  { title: '3. OpenClaw checks Entra + Azure (OCMCP)', nodes: ['trigger', 'agent', 'run', 'ocmcp', 'graph', 'arm', 'login', 'other', 'report'], hot: ['agent', 'ocmcp'], edges: ['e_trig', 'e_run', 'e_r_mcp', 'e_mcp_g', 'e_mcp_a', 'e_mcp_l', 'e_mcp_o', 'e_report'],
+    what: 'The pack agent audits the identities behind Lokka, the Azure MCP Server and the Microsoft MCP Server for IT Admins. Read-only, and sign-in works only for this tenant. Demo result: 2 passed, 7 failed.',
+    say: "Lokka's app is clean. The bad example holds mailbox write, user write, a client secret and a directory role. The Azure MCP identity holds Contributor, so its read-only flag is just a switch.",
+    proof: 'packs/mcp/, evidence/day3/05-* and 12-*' },
+  { title: '4. Lokka: a soft guard, a hard boundary', nodes: ['agent', 'lokka', 'graph'], hot: ['lokka'], edges: ['e_a_lok', 'e_lok_g', 'e_lok_p'],
+    what: "Lokka's guardrails ship off. A plain client with no human turns them on, then off. With them off, Lokka passes the write on, and OpenShell refuses it.",
+    say: 'The model turned the guardrail on, then off again. The write still fails. That refusal is not Lokka and not the prompt: it is the OpenShell policy around Lokka, per request.',
+    proof: 'openclaw/scripts/lokka-guardrail-probe.py, evidence/day3/13-*' },
+  { title: '5. Proof, not assertion', nodes: ['occfg', 'ocmcp', 'lokka', 'prover'], hot: ['prover'], edges: [],
+    what: 'The prover checks each policy against an operator-owned boundary. Real policies are within it. A candidate that allows ARM writes, or a token for any tenant, exceeds it, with a counterexample.',
+    say: "I don't ask you to trust the policy. The prover says it is within the boundary, and names the exact request that breaks a bad one.",
+    proof: 'openclaw/policies/boundary-*, evidence/day3/06-*' },
+  { title: '6. Every week, only what changed', nodes: ['trigger', 'agent', 'run', 'occfg', 'ocmcp', 'report'], hot: ['trigger', 'report'], edges: ['e_trig', 'e_run', 'e_r_occ', 'e_r_mcp', 'e_report'],
+    what: 'An OpenClaw automation runs both packs every Monday at 07:00, compares with the last run and reports only new failures and fixes. One Maester HTML report with both packs.',
+    say: 'OpenClaw runs the audit every week and reports only what changed. Two packs, one runner, one install path, and a sandbox that keeps the checking read-only.',
+    proof: 'EVIDENCE.md (weekly audit), report.html' },
+];
+// ---------- render ----------
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+const zones = document.getElementById('zones'), gE = document.getElementById('edges'), gN = document.getElementById('nodes');
+el('rect', { x: 362, y: 22, width: 444, height: 486, rx: 14, class: 'zone' }, zones);
+el('text', { x: 378, y: 44, class: 'zonelabel' }, zones).textContent = 'NVIDIA OpenShell: policy enforced on every request';
+el('rect', { x: 18, y: 92, width: 294, height: 244, rx: 12, class: 'outside' }, zones);
+const outsideLbl = el('text', { x: 30, y: 328, class: 'outsidelabel' }, zones); outsideLbl.textContent = 'Outside OpenShell: tool allow-list';
+
+const nodeEls = {};
+for (const [id, n] of Object.entries(N)) {
+  const g = el('g', { class: `node ${n.cls}`, id: `n-${id}` }, gN);
+  el('rect', { x: n.x, y: n.y, width: n.w, height: n.h }, g);
+  el('text', { x: n.x + 14, y: n.y + 22 }, g).textContent = n.t;
+  const subs = Array.isArray(n.s) ? n.s : [n.s];
+  subs.forEach((s, i) => { el('text', { x: n.x + 14, y: n.y + 41 + i * 17, class: 'sub' }, g).textContent = s; });
+  nodeEls[id] = g;
+}
+const R = id => N[id], cx = n => n.x + n.w / 2, cy = n => n.y + n.h / 2;
+const edgeEls = {};
+for (const [id, e] of Object.entries(E)) {
+  const g = el('g', { class: `edge ${e.kind}`, id: `e-${id}` }, gE);
+  const a = R(e.a);
+  let d, lx, ly;
+  if (e.kind === 'deny') {
+    const y = e.y, x0 = a.x + a.w, toY = e.toY ?? y;
+    d = `M${x0},${y} C${x0 + 20},${y} ${BOUND - 20},${toY} ${BOUND},${toY}`;
+    const b = el('g', { class: 'badge' }, g);
+    el('circle', { cx: BOUND, cy: toY, r: 9 }, b);
+    el('text', { x: BOUND - 4.6, y: toY + 5 }, b).textContent = '×';
+  } else if (e.via) {
+    const b = R(e.b), [p1, p2] = e.via;
+    const sx = a.x + a.w, sy = e.a === 'snap' || e.a === 'run' || e.a === 'agent' ? p1[1] : cy(a);
+    const start = e.a === 'snap' ? [a.x + a.w, cy(a)] : [a.x + a.w, p1[1]];
+    d = `M${start[0]},${start[1]} L${p1[0]},${p1[1]} L${p2[0]},${p2[1]} L${b.x},${p2[1]}`;
+    lx = p2[0] + 6; ly = p2[1] - 6;
+  } else if (e.side === 'down') {
+    const b = R(e.b);
+    d = `M${cx(a) + 100},${a.y + a.h} L${cx(b) + 100},${b.y}`;
+    lx = cx(a) + 108; ly = a.y + a.h + 18;
+  } else if (R(e.b).y > a.y + a.h && R(e.b).x < a.x + a.w) {
+    const b = R(e.b);
+    d = `M${cx(a)},${a.y + a.h} L${cx(b)},${b.y}`;
+    lx = cx(a) + 8; ly = (a.y + a.h + b.y) / 2 + 4;
+  } else {
+    const b = R(e.b), sy = e.sy ?? (cy(a) + (b.y < a.y ? -20 : (b.y > a.y + 30 ? 20 : 0))), ty = cy(b);
+    d = `M${a.x + a.w},${sy} C${a.x + a.w + 70},${sy} ${b.x - 70},${ty} ${b.x},${ty}`;
+    lx = b.x - 120; ly = ty - 8;
+  }
+  el('path', { d, 'marker-end': e.kind === 'deny' ? '' : `url(#a-${e.kind === 'allow' ? 'allow' : 'ok'})` }, g);
+  if (e.label) {
+    if (e.kind === 'deny') {
+      e.label.split('|').forEach((s, i) => { el('text', { x: BOUND + 16, y: (e.toY ?? e.y) - 2 + i * 15 }, g).textContent = s; });
+    } else if (e.kind === 'allow') {
+      const b = R(e.b); const t = el('text', { x: b.x - 10, y: cy(b) - 8, 'text-anchor': 'end' }, g); t.textContent = e.label;
+    } else { const t = el('text', { x: lx, y: ly }, g); t.textContent = e.label; }
+  }
+  edgeEls[id] = g;
+}
+// ---------- scenes ----------
+const nav = document.getElementById('nav');
+SCENES.forEach((s, i) => { const b = document.createElement('button'); b.textContent = i === 0 ? 'Overview' : String(i); b.title = s.title; b.onclick = () => show(i); nav.insertBefore(b, nav.lastElementChild); });
+let cur = 0;
+function show(i) {
+  cur = (i + SCENES.length) % SCENES.length;
+  const s = SCENES[cur];
+  [...nav.querySelectorAll('button')].forEach((b, k) => b.classList.toggle('on', k === cur));
+  for (const [id, g] of Object.entries(nodeEls)) {
+    const on = s.nodes === '*' || s.nodes.includes(id);
+    g.classList.toggle('dim', !on); g.classList.toggle('hot', !!(s.hot && s.hot.includes(id)));
+  }
+  for (const [id, g] of Object.entries(edgeEls)) {
+    const on = s.edges.includes(id);
+    g.classList.remove('dim'); g.style.display = on ? '' : 'none';
+    g.classList.toggle('flow', on && cur !== 0 && E[id].kind !== 'deny');
+  }
+  document.getElementById('c-title').textContent = s.title;
+  document.getElementById('c-what').textContent = s.what;
+  document.getElementById('c-say').textContent = '“' + s.say + '”';
+  document.getElementById('c-proof').innerHTML = s.proof.split(', ').map(p => `<code>${p}</code>`).join('<br>');
+  history.replaceState(null, '', '#scene=' + cur);
+}
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'ArrowRight' || ev.key === ' ') show(cur + 1);
+  else if (ev.key === 'ArrowLeft') show(cur - 1);
+  else if (/^[0-6]$/.test(ev.key)) show(+ev.key);
+});
+const m = location.hash.match(/scene=(\d)/);
+show(m ? +m[1] : 0);
+</script>
+</body>
+</html>

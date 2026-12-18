@@ -33,6 +33,10 @@ If your Maester version expects the snapshot through settings rather than `-Path
 
 ## Sandboxed path (the real project)
 
+![Architecture overview](docs/diagram/overview.png)
+
+Interactive version, one scene per demo segment: open [`docs/diagram/index.html`](docs/diagram/index.html) in a browser (keys `0` to `6`).
+
 The OpenClaw side runs both packs in OpenShell sandboxes:
 - `OCCFG`: zero network
 - `OCMCP`: read-only Microsoft Graph and Azure Resource Manager
