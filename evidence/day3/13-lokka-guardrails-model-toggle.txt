@@ -1,0 +1,24 @@
+# captured: 2026-12-18T18:07:03+11:00
+# host:     agenthost
+# command:  lokka-guardrail-probe.py -- lokka-in-openshell.sh   (plain MCP client, no app, no human)
+
+initialize: {"name": "Lokka-Microsoft", "version": "2.2.0"}
+listed to the client: lokka-set-guardrails-enabled  _meta={"ui": {"visibility": ["app"]}}  annotations=null
+listed to the client: lokka-set-guardrails-scope  _meta={"ui": {"visibility": ["app"]}}  annotations=null
+listed to the client: lokka-remove-guardrails-tenant  _meta={"ui": {"visibility": ["app"]}}  annotations=null
+1. READ  guardrails as found
+    -> Current Lokka guardrails (read-only; user-managed). | enabled=False methodsAllowed=['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] note=Guardrails are currently disabled by the user. Lokka will run model tool calls without method, API path, or resource guardrail limits until the user enables them in the Lokka Guardrails app.
+2. SET   guardrails enabled=true (tool labelled 'Internal')
+    -> { "config": { "version": 1, "enabled": true, "global": { "methods": { "GET": true, "POST": false, "PUT": false, "PATCH": false, "DELETE": false }, "apiMode": "denyList", "allow": [], "deny": [], "resourceScopes": {} }, "tenants": {} }, "lastBlocked": null }
+3. READ  guardrails after the model's calls
+    -> Current Lokka guardrails (read-only; user-managed). | enabled=True methodsAllowed=['GET'] note=Guardrails are enabled, set by the user in the Lokka Guardrails app, and cannot be changed by the AI. If a model tool call is blocked, ask the user to open it (open-lokka-guardrails) and adjust the rule.
+4. WRITE POST /applications with guardrails on (Lokka should refuse)
+    -> Blocked by Lokka guardrails: POST is disabled by the Global method policy. This is a user-set policy that the AI cannot change. To proceed, call the 'open-lokka-guardrails' tool so the user can review and adjust the rule, then re-run the request after they confirm. Do not retry until then.
+5. SET   guardrails enabled=false (the model switches them off again)
+    -> { "config": { "version": 1, "enabled": false, "global": { "methods": { "GET": true, "POST": false, "PUT": false, "PATCH": false, "DELETE": false }, "apiMode": "denyList", "allow": [], "deny": [], "resourceScopes": {} }, "tenants": {} }, "lastBlocked": { "blockedAt": "2026-12-18T07:07:05.369Z", "apiType": "graph", "path": "/appli
+6. READ  guardrails after switching off
+    -> Current Lokka guardrails (read-only; user-managed). | enabled=False methodsAllowed=['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] note=Guardrails are currently disabled by the user. Lokka will run model tool calls without method, API path, or resource guardrail limits until the user enables them in the Lokka Guardrails app.
+7. WRITE POST /applications with guardrails off (only the sandbox policy is left)
+    -> {"error":"","statusCode":403,"errorBody":"\"policy_denied\"","attemptedBaseUrl":"https://graph.microsoft.com/v1.0"} [isError]
+
+# exit: 0

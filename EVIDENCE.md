@@ -15,6 +15,7 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 | OpenShell installed and running | `evidence/day1/` | Done 2026-12-17 |
 | Sign-in bound to one tenant; no secret in process arguments; Landlock required | `openclaw/scripts/render-policy.py`, `evidence/day3/05-*` to `09-*` | Done 2026-12-18 |
 | Tests do not pass when they should not | `openclaw/tests/ocmcp-false-pass.ps1` (CI job), `evidence/day3/10-*` to `12-*` | Done 2026-12-18 |
+| Lokka's guardrails are a soft control a client can switch | `openclaw/scripts/lokka-guardrail-probe.py`, `evidence/day3/13-*` | Done 2026-12-18 |
 | Hostile pack is blocked by policy, not by luck | `openclaw/fixtures/hostile-pack/`, hostile runner output and denied-write / denied-exfil captures | Done 2026-12-18 |
 
 ## Daily log
@@ -126,6 +127,15 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - **1008 and 1002:** permissions are resolved on every resource, not only Microsoft Graph (application roles on other resources used to be dropped silently). Read-only is an allow-list; recognised writes now include `Directory.AccessAsUser.All`, `User.Invite.All`, `User.EnableDisableAccount.All`, `user_impersonation` and `full_access_as_app`; anything unclassifiable gives Investigate, never a pass.
 - **Found on the way:** `MCP.Server.Access`, the gate scope of the Microsoft MCP Server for Enterprise / IT Admins, is a delegated scope on Microsoft Graph's own service principal. It is on the read allow-list; the client's other scopes bound what the server can do.
 - **Live, in the sandbox:** good 9 of 9; demo 2 passed, 7 failed, unchanged, in both runner modes (`evidence/day3/12-*`). `Test-MtPack`: valid, Risk Low.
+
+### Review step 5: Lokka guardrail claim verified (18 Dec)
+- Question from the review: can the model really switch Lokka's guardrails, or does that need a human step? `openclaw/scripts/lokka-guardrail-probe.py`, a plain MCP client (no app, no UI, no elicitation), against Lokka 2.2.0 in its tenant-bound sandbox (`evidence/day3/13-*`):
+  - `lokka-set-guardrails-enabled`, `-scope` and `lokka-remove-guardrails-tenant` carry `_meta.ui.visibility: ["app"]` (meant for the Guardrails app only), but Lokka **lists them to the client and runs them**. No confirmation was requested.
+  - Found: guardrails **off**, all five methods allowed, with a note saying they were "disabled by the user" (no user had touched them).
+  - The client switched them **on**: a create-app POST was then blocked by Lokka as "a user-set policy that the AI cannot change".
+  - The same client switched them **off**: the same POST was stopped only by the OpenShell policy (`403 policy_denied`).
+- So the demo claim holds, stated precisely: Lokka marks the switch app-only but does not enforce it. OpenClaw's MCP Apps docs say app-only tools stay out of model tool lists (not separately tested; `openclaw mcp probe` needs the Gateway stopped), and the pack agent's include filter exposes only four Lokka tools, which OCCFG 1013 checks. The sandbox is the control that does not depend on the client.
+- The Lokka sandbox was deleted after each run (0 left).
 
 ## Rules we follow
 
