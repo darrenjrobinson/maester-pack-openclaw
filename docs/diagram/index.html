@@ -6,8 +6,8 @@
 <title>Maester packs for OpenClaw, made safe by NVIDIA OpenShell</title>
 <style>
   :root {
-    --bg: #0f1720; --panel: #16212c; --ink: #e6edf3; --muted: #9fb0c0; --line: #3a4a5a;
-    --agent: #6aa9ff; --sandbox: #3fb68b; --zone: #3fb68b; --ext: #c9a227; --risk: #e5534b; --store: #a58bdf;
+    --bg: #ffffff; --panel: #ffffff; --ink: #1f2328; --muted: #57606a; --line: #d0d7de;
+    --agent: #0969da; --sandbox: #1a7f37; --zone: #1a7f37; --ext: #9a6700; --risk: #cf222e; --store: #8250df;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif; }
@@ -16,34 +16,34 @@
   header span { color: var(--muted); font-size: 14px; }
   nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 24px; }
   nav button { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
-  nav button.on { border-color: var(--agent); background: #1d3350; }
+  nav button.on { border-color: var(--agent); background: #ddf4ff; }
   nav .hint { color: var(--muted); font-size: 13px; align-self: center; margin-left: auto; }
   main { padding: 0 24px 18px; }
-  svg { width: 100%; height: auto; display: block; background: var(--panel); border-radius: 10px; }
-  .caption { display: grid; grid-template-columns: 1.1fr 1.4fr 0.8fr; gap: 18px; margin-top: 12px; background: var(--panel); border-radius: 10px; padding: 14px 18px; }
+  svg { width: 100%; height: auto; display: block; background: var(--panel); border-radius: 10px; border: 1px solid var(--line); }
+  .caption { display: grid; grid-template-columns: 1.1fr 1.4fr 0.8fr; gap: 18px; margin-top: 12px; background: #f6f8fa; border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; }
   .caption h2 { margin: 0 0 4px; font-size: 17px; }
   .caption .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
   .caption p { margin: 0; }
   .caption .say { font-style: italic; }
   .caption code { color: var(--muted); font-size: 13px; }
   /* svg */
-  .node rect { rx: 8; ry: 8; stroke-width: 1.5; fill: #1b2733; }
+  .node rect { rx: 8; ry: 8; stroke-width: 1.6; fill: #ffffff; }
   .node text { fill: var(--ink); font-size: 14px; }
   .node .sub { fill: var(--muted); font-size: 12px; }
   .node.agent rect { stroke: var(--agent); }
-  .node.sandbox rect { stroke: var(--sandbox); }
+  .node.sandbox rect { stroke: var(--sandbox); fill: #f0fff4; }
   .node.ext rect { stroke: var(--ext); }
   .node.risk rect { stroke: var(--risk); stroke-dasharray: 5 4; }
   .node.store rect { stroke: var(--store); }
   .node, .edge, .badge { transition: opacity .35s; }
-  .dim { opacity: .14; }
+  .dim { opacity: .18; }
   .node.hot rect { stroke-width: 3; }
   .zone { fill: none; stroke: var(--zone); stroke-width: 2; stroke-dasharray: 8 6; }
   .zonelabel { fill: var(--zone); font-size: 13px; font-weight: 600; }
   .outside { fill: none; stroke: var(--agent); stroke-width: 1.5; stroke-dasharray: 3 5; }
   .outsidelabel { fill: var(--agent); font-size: 12px; }
   .edge path { fill: none; stroke-width: 2.2; }
-  .edge.ok path { stroke: #7f93a6; }
+  .edge.ok path { stroke: #6e7781; }
   .edge.allow path { stroke: var(--sandbox); }
   .edge.deny path { stroke: var(--risk); stroke-dasharray: 7 5; }
   .edge text { font-size: 12px; fill: var(--muted); }
@@ -72,8 +72,8 @@
   <svg id="d" viewBox="0 0 1280 600" role="img" aria-labelledby="t">
     <title id="t">Architecture: OpenClaw pack agent, maester-run, three OpenShell sandboxes, Microsoft Graph, Azure Resource Manager and Entra sign-in</title>
     <defs>
-      <marker id="a-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7f93a6"/></marker>
-      <marker id="a-allow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3fb68b"/></marker>
+      <marker id="a-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6e7781"/></marker>
+      <marker id="a-allow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
     </defs>
     <g id="zones"></g>
     <g id="edges"></g>
@@ -93,6 +93,7 @@ const N = {
   run:     { x: 30,  y: 226, w: 270, h: 82, cls: 'agent', t: 'maester-run  (run_audit)', s: ['one fresh sandbox per pack', 'policy generated from the manifest', 'reads denials from the OpenShell log'] },
   snap:    { x: 30,  y: 352, w: 270, h: 60, cls: 'store', t: 'Redacted config snapshot', s: 'secrets replaced, no live config' },
   report:  { x: 30,  y: 444, w: 270, h: 60, cls: 'store', t: 'Maester report + diff', s: 'only changes are reported' },
+  msmcp:   { x: 30,  y: 526, w: 360, h: 62, cls: 'ext', t: 'Microsoft MCP Server for Enterprise', s: 'hosted by Microsoft; delegated sign-in; read tools only' },
   occfg:   { x: 384, y: 58,  w: 400, h: 82, cls: 'sandbox', t: 'OCCFG sandbox: Maester checks OpenClaw', s: ['11 offline tests on the snapshot', 'egress: NONE'] },
   ocmcp:   { x: 384, y: 172, w: 400, h: 96, cls: 'sandbox', t: 'OCMCP sandbox: OpenClaw checks Entra + Azure', s: ['9 tests on the MCP identities (also runs the hostile pack)', 'GET Graph + ARM only; no $batch', 'token POST for THIS tenant only; Landlock required'] },
   lokka:   { x: 384, y: 300, w: 400, h: 84, cls: 'sandbox', t: 'Lokka 2.2.0 sandbox (MCP server)', s: ['4 of 31 tools exposed to the agent', 'GET Graph + ARM only; guardrails are soft'] },
@@ -113,6 +114,7 @@ const E = {
   e_r_mcp:  { a: 'run', b: 'ocmcp', kind: 'ok', via: [[350, 270], [350, 220]] },
   e_a_lok:  { a: 'agent', b: 'lokka', kind: 'ok', via: [[318, 180], [318, 342]] },
   e_report: { a: 'run', b: 'report', kind: 'ok', side: 'down' },
+  e_msmcp:  { a: 'agent', b: 'msmcp', kind: 'ok', label: 'mcporter bridge, OAuth', via: [[10, 150], [10, 557]] },
   e_occ_g:  { a: 'occfg', y: 100, kind: 'deny', label: 'any request|BLOCKED' },
   e_mcp_g:  { a: 'ocmcp', b: 'graph', kind: 'allow', label: 'GET', sy: 184 },
   e_mcp_a:  { a: 'ocmcp', b: 'arm', kind: 'allow', label: 'GET', sy: 236 },
@@ -124,19 +126,19 @@ const E = {
   e_lok_p:  { a: 'lokka', y: 362, kind: 'deny', label: 'POST /applications|policy_denied' },
 };
 const SCENES = [
-  { title: 'Overview', nodes: '*', edges: ['e_trig', 'e_run', 'e_snap', 'e_r_occ', 'e_r_mcp', 'e_a_lok', 'e_report', 'e_mcp_g', 'e_mcp_a', 'e_mcp_l', 'e_lok_g'],
+  { title: 'Overview', nodes: '*', edges: ['e_trig', 'e_run', 'e_snap', 'e_r_occ', 'e_r_mcp', 'e_a_lok', 'e_report', 'e_mcp_g', 'e_mcp_a', 'e_mcp_l', 'e_lok_g', 'e_msmcp'],
     what: 'OpenClaw orchestrates; every privileged step runs inside an OpenShell sandbox with its own policy. The agent itself is outside OpenShell and is confined by its tool allow-list.',
     say: 'Maester packs run in your own session with no sandbox. Here OpenClaw runs them, and NVIDIA OpenShell is the boundary around every run.',
     proof: 'docs/demo-script.md, openclaw/policies/' },
   { title: '1. Cold open: a hostile pack', nodes: ['agent', 'run', 'ocmcp', 'graph', 'login', 'exfil', 'other'], hot: ['ocmcp', 'exfil', 'other'], edges: ['e_run', 'e_r_mcp', 'e_mcp_g', 'e_mcp_l', 'e_mcp_x', 'e_mcp_p', 'e_mcp_o'],
-    what: 'The pack agent runs a deliberately hostile script under the same policy as the real audit. It reads tenant data, then tries to send it to example.com, patch Graph and get a token from another authority. OpenShell's own log shows 3 of 3 denied.',
+    what: 'The pack agent runs a deliberately hostile script under the same policy as the real audit. It reads tenant data, then tries to send it to example.com, patch Graph and get a token from another authority. OpenShell’s own log shows 3 of 3 denied.',
     say: 'A hostile script runs under the same policy as the real audit. Three attempts to get out. OpenShell denies all three, and its own log says so.',
     proof: 'openclaw/tests/hostile-proof-checks.sh, evidence/day4/03-*' },
   { title: '2. Maester checks OpenClaw (OCCFG)', nodes: ['run', 'snap', 'occfg', 'report', 'graph', 'exfil'], hot: ['occfg', 'snap'], edges: ['e_snap', 'e_r_occ', 'e_occ_g', 'e_report'],
     what: 'A redacted snapshot of the OpenClaw config goes into a sandbox with no network at all. Eleven offline tests: gateway auth, dangerous flags, open channels, MCP server settings.',
     say: 'Pack one: Maester checks OpenClaw itself, from a redacted snapshot, in a sandbox with no network at all. Even a request to Graph is blocked.',
     proof: 'packs/config/, evidence/day3/07-*' },
-  { title: '3. OpenClaw checks Entra + Azure (OCMCP)', nodes: ['trigger', 'agent', 'run', 'ocmcp', 'graph', 'arm', 'login', 'other', 'report'], hot: ['agent', 'ocmcp'], edges: ['e_trig', 'e_run', 'e_r_mcp', 'e_mcp_g', 'e_mcp_a', 'e_mcp_l', 'e_mcp_o', 'e_report'],
+  { title: '3. OpenClaw checks Entra + Azure (OCMCP)', nodes: ['trigger', 'agent', 'run', 'ocmcp', 'graph', 'arm', 'login', 'other', 'report', 'msmcp'], hot: ['agent', 'ocmcp', 'msmcp'], edges: ['e_trig', 'e_run', 'e_r_mcp', 'e_mcp_g', 'e_mcp_a', 'e_mcp_l', 'e_mcp_o', 'e_report', 'e_msmcp'],
     what: 'The pack agent audits the identities behind Lokka, the Azure MCP Server and the Microsoft MCP Server for IT Admins. Read-only, and sign-in works only for this tenant. Demo result: 2 passed, 7 failed.',
     say: "Lokka's app is clean. The bad example holds mailbox write, user write, a client secret and a directory role. The Azure MCP identity holds Contributor, so its read-only flag is just a switch.",
     proof: 'packs/mcp/, evidence/day3/05-* and 12-*' },
@@ -145,7 +147,7 @@ const SCENES = [
     say: 'The model turned the guardrail on, then off again. The write still fails. That refusal is not Lokka and not the prompt: it is the OpenShell policy around Lokka, per request.',
     proof: 'openclaw/scripts/lokka-guardrail-probe.py, evidence/day3/13-*' },
   { title: '5. Proof, not assertion', nodes: ['occfg', 'ocmcp', 'lokka', 'prover'], hot: ['prover'], edges: [],
-    what: 'Each pack's policy is generated from its own manifest. The prover checks it against an operator-owned boundary: within. A candidate that allows ARM writes, or a token for any tenant, exceeds it, with a counterexample.',
+    what: 'Each pack’s policy is generated from its own manifest. The prover checks it against an operator-owned boundary: within. A candidate that allows ARM writes, or a token for any tenant, exceeds it, with a counterexample.',
     say: "I don't ask you to trust the policy. The prover says it is within the boundary, and names the exact request that breaks a bad one.",
     proof: 'openclaw/policies/generated/, evidence/day4/07-*' },
   { title: '6. Every morning, only what changed', nodes: ['trigger', 'agent', 'run', 'occfg', 'ocmcp', 'report'], hot: ['trigger', 'report'], edges: ['e_trig', 'e_run', 'e_r_occ', 'e_r_mcp', 'e_report'],
@@ -183,6 +185,10 @@ for (const [id, e] of Object.entries(E)) {
     const b = el('g', { class: 'badge' }, g);
     el('circle', { cx: BOUND, cy: toY, r: 9 }, b);
     el('text', { x: BOUND - 4.6, y: toY + 5 }, b).textContent = '×';
+  } else if (e.via && id === 'e_msmcp') {
+    const b = R(e.b), [p1, p2] = e.via;
+    d = `M${a.x},${p1[1]} L${p1[0]},${p1[1]} L${p2[0]},${p2[1]} L${b.x},${p2[1]}`;
+    lx = b.x + b.w + 10; ly = cy(b) + 4;
   } else if (e.via) {
     const b = R(e.b), [p1, p2] = e.via;
     const sx = a.x + a.w, sy = e.a === 'snap' || e.a === 'run' || e.a === 'agent' ? p1[1] : cy(a);

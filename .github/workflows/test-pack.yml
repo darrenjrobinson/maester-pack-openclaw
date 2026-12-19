@@ -44,3 +44,13 @@ jobs:
           python3 -I openclaw/scripts/policy-from-pack.py packs/config/maester-pack.json -o openclaw/policies/generated/occfg-from-manifest.yaml
           python3 -I openclaw/scripts/policy-from-pack.py packs/mcp/maester-pack.json -o openclaw/policies/generated/ocmcp-from-manifest.yaml
           git diff --exit-code openclaw/policies/generated/
+
+  diagram-script:
+    # The interactive diagram is one HTML file with an inline script. A stray quote blanks the whole page, so check it parses.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax-check the diagram script
+        run: |
+          python3 -I -c "import re; t=open('docs/diagram/index.html').read(); open('/tmp/diagram.js','w').write(re.findall(r'<script>(.*?)</script>', t, re.S)[-1])"
+          node --check /tmp/diagram.js
