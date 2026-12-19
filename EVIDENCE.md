@@ -16,7 +16,7 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 | Sign-in bound to one tenant; no secret in process arguments; Landlock required | `openclaw/scripts/render-policy.py`, `evidence/day3/05-*` to `09-*` | Done 2026-12-18 |
 | Tests do not pass when they should not | `openclaw/tests/ocmcp-false-pass.ps1` (CI job), `evidence/day3/10-*` to `12-*` | Done 2026-12-18 |
 | Lokka's guardrails are a soft control a client can switch | `openclaw/scripts/lokka-guardrail-probe.py`, `evidence/day3/13-*` | Done 2026-12-18 |
-| Reproducible: the README quick start works on a clean machine | `evidence/day4/01-*` | Done 2026-12-19 from a local copy; GitHub install at release |
+| Reproducible: the README quick start works on a clean machine | `evidence/day4/01-*`, `evidence/day5/02-*` | Done: local copy 2026-12-19; GitHub install from the immutable v0.1.0 release 2026-12-20 |
 | Hostile proof is authoritative: denials counted from OpenShell's own log | `openclaw/tests/hostile-proof-checks.sh`, `evidence/day4/03-*` | Done 2026-12-19 |
 | Sandbox policies are generated from the pack manifests and proven | `openclaw/scripts/policy-from-pack.py`, `openclaw/policies/generated/`, `evidence/day4/05-*`, `07-*` | Done 2026-12-19 |
 | Microsoft MCP Server for Enterprise in the pack agent, read tools only | `docs/pack-agent-setup.md`, `evidence/day5/01-*` | Done 2026-12-20 |
@@ -165,6 +165,10 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - The pack agent sees exactly three read tools; `request_access` and the four write tools are filtered out. It answered a user count with a read-only `GET /v1.0/users/$count` (`evidence/day5/01-*`). Only the pack agent may use the tools; Marvin and Shadowverse deny `msadmin__*`.
 - Found on the way: an mcporter daemon started from a shell with `HTTP(S)_PROXY` set makes the Gateway's bridge fail with HTTP 407; stopping it let the Gateway start a clean one.
 - The diagram is now on a white background and shows the hosted server outside OpenShell. A quoting bug from 19 Dec had blanked it; a CI job now syntax-checks its script.
+
+### Day 5: v0.1.0 released (20 Dec)
+- Release immutability enabled by the repo owner; `v0.1.0` published at 991ad90 and marked immutable by GitHub, 08:29 Sydney. Maester's 72-hour cooldown ends about 08:29 Wed 23 Dec.
+- Clean-container test of the GitHub install line: without `-IncludeRecent` Maester refuses (cooldown); with it both packs install at Risk LOW and OCCFG runs 6 passed, 5 failed on the release's fixture (`evidence/day5/02-*`).
 
 ## Rules we follow
 

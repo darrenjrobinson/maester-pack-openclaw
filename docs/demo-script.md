@@ -20,7 +20,7 @@
 
 **Why the sandbox is the point.** Everything runs inside **NVIDIA OpenShell**. The config pack runs with **no network at all**. The MCP pack and Lokka can only **read** Graph and Azure, and can only sign in to **this tenant**. Lokka's own guardrails can be switched off by any client, so it runs behind a **GET-only policy** that refuses writes before they leave the sandbox. A hostile fixture using the same runner path is also blocked. The **Policy Prover** shows the policies are safe instead of just claiming it.
 
-**One line for the end of the video.** *Maester tells you what is wrong. OpenClaw runs it every day. OpenShell keeps the checking read-only.*
+**One line for the end of the video.** *Maester tells you what is wrong. OpenClaw runs it every morning, for every tenant you look after. OpenShell keeps it read-only. Your boss will think you're brilliant.*
 
 ## 2. Problem statement (video intro and DEV post)
 
@@ -62,7 +62,7 @@ Seven scenes, one point each. Every scene opens on a large chapter title (about 
 | 1:00 to 1:30 | **OpenClaw checks Entra and Azure** | The OpenClaw chat UI, conversation pane only: "Audit the identities behind my MCP servers." The pack agent's reply: 2 of 9 passed, the failures by severity, fixes grouped by who acts, and "I have no tool that can apply these" | The pack agent audits the identities behind three MCP servers. It lists the fixes and applies none: it has no tool that can. | "Pack two: OpenClaw checks Entra and Azure through Maester. Lokka's app is clean. The bad example holds mailbox write, user write, a client secret and a directory role. The Azure MCP identity holds Contributor, so its read-only flag is a sticker. The agent lists the fixes and applies none, because it has no tool that can. I made sure of that. It's not that I don't trust it. I've read the logs." |
 | 1:30 to 1:55 | **Lokka's soft guard** | Terminal: `lokka-guardrail-probe.py`. Three lines highlighted in turn: guardrails "cannot be changed by the AI"; the same client switches them off; the write returns `policy_denied` from OpenShell | Lokka says the AI cannot change its guardrails. A plain client switches them off. The write is still refused, by OpenShell. | "Lokka is the uncomfortable part. Its guardrails ship off. A plain client switches them on, and Lokka announces they cannot be changed by the AI. The same client then switches them off. Bold claim, short shelf life. The write still fails, because the refusal comes from OpenShell's policy, per request, not from anyone's good intentions." |
 | 1:55 to 2:15 | **Every morning** | The scheduled job fires; the pack agent's message arrives in chat: only the new failures, each with the fix from the test's own guidance | Every morning the pack agent runs both packs and messages only what changed. | "Every morning OpenClaw wakes the pack agent, runs both packs, and messages me only what changed. Here it arrives: new failures, each with the fix from the test's own guidance. On a quiet day it sends one line. I find that restful." |
-| 2:15 to 2:30 | **Install it** | The Maester HTML report with the pack's Low risk badge, then the end card: the install commands and the repo URL | One offline report per pack. Low risk. Install with `Install-MtPack`. | "One offline report per pack, rated Low risk. Maester tells you what's wrong. OpenClaw runs it every day. OpenShell keeps the checking read-only. Life? Don't talk to me about life. The install line is on screen." |
+| 2:15 to 2:30 | **Your boss will love this** | The Maester HTML report with the pack's Low risk badge, then the end card: the install commands and the repo URL | Every morning, every tenant you look after, read-only. Install with `Install-MtPack`. | "Point it at the fifty Microsoft tenants you look after, and it would check every one before your first coffee. Your boss will think you're brilliant. I'd tell them it was me. Nobody listens to me." |
 
 **Voice-over notes.** Keep the jokes in the delivery dry and quick; every claim around them is literal and evidenced (`evidence/day4/03-*`, `05-*`, `06-*`, `07-*`, `evidence/day3/13-*`). If a line runs long, cut the joke, never the fact. The Lokka wording is subject to Doc's conversation with Merill on Monday 21 Dec.
 
@@ -137,6 +137,13 @@ Recorded headless on agenthost (`projects/demo-video/`: `rec.py` records a real 
 7. **The diagram is safe to show:** it contains no IDs, tenant names or secrets.
 
 ## 9. DEV post outline
+
+- **Title** (a judge may never have heard of Maester, so the title sells the idea and the first line explains the tool):
+  - **Recommended:** *I Let an AI Agent Security-Test My Microsoft Tenant. Every Check Runs in a Sandbox It Can't Escape.*
+  - *Who Audits the Auditor? An AI Agent That Checks Itself, and Your Microsoft Cloud, Every Morning*
+  - *Santa's Security Elf: Daily Microsoft Security Checks by an Agent That Can't Change a Thing*
+  - First line under the title: "Maester is the community's open-source security test framework for Microsoft 365 and Entra. I built two Maester packs, an OpenClaw agent that runs them every morning, and an NVIDIA OpenShell fence around every check."
+- **The scale line:** one tenant here, but the runner takes its tenant from one env file, so an MSP or consultancy could schedule it across every tenant it looks after. Say "could": multi-tenant scheduling is not built.
 
 - **What it does:** the two packs, in one paragraph.
 - **How it works:** the loop (OpenClaw runs Maester, Maester checks OpenClaw) and the sandbox, with a screenshot of the diagram overview and a link to the interactive version in the repo.
