@@ -65,7 +65,7 @@ The orchestration lives in `openclaw/skills/maester-run/`, `openclaw/scripts/` a
 1. **OpenShell.** Install OpenShell v0.1.12 with the Docker driver and run its gateway as a user service: `docs/openshell-setup.md` records exactly what worked.
 2. **Images.**
    ```bash
-   docker build -t maester-pack-sandbox:0.2.0 -f openclaw/sandbox/Dockerfile openclaw/sandbox
+   docker build -t maester-pack-sandbox:0.3.0 -f openclaw/sandbox/Dockerfile openclaw/sandbox
    docker build -t maester-pack-lokka:2.2.0 -f openclaw/sandbox/Dockerfile.lokka openclaw/sandbox   # only for Lokka
    ```
 3. **A read-only app registration** in your tenant with certificate authentication, read-only Graph application permissions and Reader on the subscription (see `packs/mcp/README.md`).

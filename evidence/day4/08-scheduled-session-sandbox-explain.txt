@@ -1,0 +1,20 @@
+# captured: 2026-12-19T14:07:34+11:00
+# host:     agenthost
+# command:  bash -c openclaw sandbox explain --session agent:maesterpack:scheduled-synthetic 2>&1 | sed -n "1,14p"
+
+Effective sandbox:
+  agentId: maesterpack
+  sessionKey: agent:maesterpack:scheduled-synthetic
+  mainSessionKey: agent:maesterpack:main
+  runtime: sandboxed
+  mode: all scope: agent
+  workspaceAccess: rw workspaceRoot: /home/marvin/.openclaw/sandboxes
+  effectiveHostWorkspaceRoot: /home/marvin/.openclaw/workspace-maesterpack
+  backend: openshell runtimeWorkdir: /sandbox workspaceSource: agent
+
+Sandbox tool policy:
+  allow (agent): exec, process, read, ls, write, edit, apply_patch, view_image, github_read, github_search, github_publish, sessions_list, sessions_history, sessions_search, sessions_send, sessions_spawn, session_project, sessions_yield, subagents, session_status, get_goal, create_goal, update_goal, lokka__*, maester__*
+  deny  (default): browser, canvas, computer, mobile_ui, nodes, automations, gateway, feishu, googlechat, nostr, buzz, msteams, mattermost, nextcloud-talk, matrix, raft, a2a, line, zalo, clickclack, x, zalouser, sms, synology-chat, tlon, discord, imessage, irc, reef, signal, slack, telegram, twitch, whatsapp
+
+
+# exit: 0

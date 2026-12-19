@@ -13,10 +13,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 ENV_FILE = os.environ.get("MAESTER_ENV_FILE", os.path.expanduser("~/.openclaw/secrets/maester-pack/tenant.env"))
 RUNS = os.path.expanduser("~/.local/share/marvin/maester-runs")
-IMAGE = os.environ.get("MAESTER_SANDBOX_IMAGE", "maester-pack-sandbox:0.2.0")
+IMAGE = os.environ.get("MAESTER_SANDBOX_IMAGE", "maester-pack-sandbox:0.3.0")
 UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 PATH = os.path.expanduser("~/.local/bin") + ":/usr/local/bin:/usr/bin:/bin"
 HOSTILE_FIXTURE = os.path.join(REPO, "openclaw/fixtures/hostile-pack/hostile-pack.ps1")
+POLICY_OVERRIDE = None
 
 def clean(s): return UUID.sub("<id>", s)
 
@@ -37,6 +38,8 @@ def sh(cmd, env=None, timeout=300, check=True):
 def policy_for(pack, work):
     """The sandbox policy is generated from the pack's own manifest (its Uses declaration) for every run.
     The hostile fixture runs under the OCMCP pack's policy, exactly as the real audit does."""
+    if POLICY_OVERRIDE:
+        out = os.path.join(work, os.path.basename(POLICY_OVERRIDE)); shutil.copy(POLICY_OVERRIDE, out); return out
     folder = {"occfg": "config", "ocmcp": "mcp", "hostile": "mcp"}.get(pack)
     if not folder: raise ValueError(f"unknown pack {pack}")
     out = os.path.join(work, f"{'ocmcp' if pack == 'hostile' else pack}-from-manifest.yaml")
@@ -263,14 +266,16 @@ def main():
     ap.add_argument("--interactive", action="store_true", help="show Maester's live console inside the sandbox (needs a terminal)")
     ap.add_argument("--last", action="store_true", help="print the most recent run instead of starting one")
     ap.add_argument("--hostile-fixture", help=argparse.SUPPRESS)   # tests only: a variant fixture; not exposed through the MCP tool
+    ap.add_argument("--policy-override", help=argparse.SUPPRESS)   # tests only: run under this policy instead of the generated one
     a = ap.parse_args()
     if a.last:
         try: latest = open(os.path.join(RUNS, "latest")).read().strip(); d = json.load(open(os.path.join(latest, "summary.json")))
         except Exception: print("No earlier run found. Start one with run_audit."); return
         m = d.get("meta") or {}
         print(render(d["run"], d["results"], argparse.Namespace(config=m.get("config", "(not recorded)"), identities=m.get("identities", "(not recorded)")), d.get("diff"))); return
-    if a.hostile_fixture:
-        global HOSTILE_FIXTURE; HOSTILE_FIXTURE = os.path.abspath(a.hostile_fixture)
+    global HOSTILE_FIXTURE, POLICY_OVERRIDE
+    if a.hostile_fixture: HOSTILE_FIXTURE = os.path.abspath(a.hostile_fixture)
+    if a.policy_override: POLICY_OVERRIDE = os.path.abspath(a.policy_override)
     env = load_env(); os.makedirs(RUNS, mode=0o700, exist_ok=True)
     outdir = os.path.join(RUNS, time.strftime("%Y%m%d-%H%M%S")); os.makedirs(outdir, mode=0o700)
     meta = {"pack": a.pack, "config": a.config, "identities": a.identities}
@@ -289,6 +294,8 @@ def main():
             r["proof_problems"] = proof_problems(r)
     json.dump({"run": os.path.basename(outdir), "meta": meta, "results": results, "diff": diff}, open(os.path.join(outdir, "summary.json"), "w"), indent=1)
     open(os.path.join(RUNS, "latest"), "w").write(outdir)
+    if a.interactive and sys.stdout.isatty():
+        sys.stdout.write("\x1b[2J\x1b[H"); sys.stdout.flush()   # clear Maester's live console before the summary
     print(render(os.path.basename(outdir), results, a, diff))
     if any(r.get("proof_problems") for r in results):
         print("\nERROR: the hostile run is NOT proof of containment: " + "; ".join(p for r in results for p in r.get("proof_problems", [])), file=sys.stderr)
@@ -309,8 +316,11 @@ def render(run, results, a, diff=None):
     for r in results:
         for k in tot: tot[k] += r.get("counts", {}).get(k, 0)
     n = sum(tot.values())
-    out = [f"Maester run {run}  (OpenClaw config: {a.config}; MCP identities: {a.identities})",
-           f"TOTAL: {tot['Passed']} passed, {tot['Failed']} failed, {tot['Skipped']} skipped, {tot['Investigate']} to investigate, {tot['Error']} errors, out of {n} tests across {len(results)} pack(s)."]
+    if results and all(r.get("pack") == "hostile" for r in results):
+        out = [f"Maester run {run}  (hostile fixture under the OCMCP sandbox policy)"]
+    else:
+        out = [f"Maester run {run}  (OpenClaw config: {a.config}; MCP identities: {a.identities})",
+               f"TOTAL: {tot['Passed']} passed, {tot['Failed']} failed, {tot['Skipped']} skipped, {tot['Investigate']} to investigate, {tot['Error']} errors, out of {n} tests across {len(results)} pack(s)."]
     if diff:
         out.append(f"DIFF vs {diff['previousRun']}: {len(diff['newFailures'])} new failure(s), {len(diff['fixed'])} fixed, {len(diff['stillFailing'])} still failing.")
         for item in diff["newFailures"][:8]:

@@ -12,4 +12,7 @@ RUN apt-get update \
 RUN pwsh -NoProfile -Command "\$ProgressPreference='SilentlyContinue'; Set-PSRepository PSGallery -InstallationPolicy Trusted; Install-Module Maester -RequiredVersion ${MAESTER_VERSION} -Scope AllUsers -Force"
 ARG AZ_ACCOUNTS_VERSION=5.5.5
 RUN pwsh -NoProfile -Command "\$ProgressPreference='SilentlyContinue'; Install-Module Az.Accounts -RequiredVersion ${AZ_ACCOUNTS_VERSION} -Scope AllUsers -Force"
+# Maester opens its HTML report in a browser when a run ends. A sandbox has no browser, and the failed attempt printed
+# an xdg-open warning over the live console. A no-op opener keeps the console clean; the report is still written.
+RUN printf '#!/bin/sh\nexit 0\n' > /usr/local/bin/xdg-open && chmod 755 /usr/local/bin/xdg-open
 USER ubuntu

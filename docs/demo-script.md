@@ -1,15 +1,15 @@
 # Report: Demo Script — Maester Packs for OpenClaw, Made Safe by NVIDIA OpenShell
 
-**Status:** v0.3: interactive diagram, hardening and verified Lokka claim
+**Status:** v0.4: the 2:30 re-record, with burned-in captions and voice-over
 **Author:** Marvin (for Doc)
 **Date:** 2026-12-19
-**Version:** 0.3
-**Length:** 2:30 main cut, 5:00 extended
+**Version:** 0.4
+**Length:** 2:30 main cut
 **Track:** Workshop Wonders, plus North Pole Security
 
 ## 1. The pitch in thirty seconds
 
-**Cold open.** A deliberately hostile script runs inside the same read-only sandbox path as the real audit. It reads tenant data, tries to POST it to another host, and tries a Graph `PATCH`. Both are denied.
+**Cold open.** The pack agent runs a deliberately hostile script under the same sandbox policy as the real audit. It reads tenant data, then tries three ways out: a POST to another host, a Graph `PATCH`, and a token from another authority. OpenShell denies all three, and the count comes from OpenShell's own security log, not from the script.
 
 **Problem.** AI agents are identities now. OpenClaw reaches Microsoft Entra and Azure through three MCP servers, Microsoft's Azure MCP Server, Lokka, and Microsoft's MCP Server for IT Admins, and every one of them carries a credential. Maester is how the community tests a tenant, and its new **packs** run PowerShell inside your own session with no sandbox. Maester says so itself. So who audits the auditor?
 
@@ -20,7 +20,7 @@
 
 **Why the sandbox is the point.** Everything runs inside **NVIDIA OpenShell**. The config pack runs with **no network at all**. The MCP pack and Lokka can only **read** Graph and Azure, and can only sign in to **this tenant**. Lokka's own guardrails can be switched off by any client, so it runs behind a **GET-only policy** that refuses writes before they leave the sandbox. A hostile fixture using the same runner path is also blocked. The **Policy Prover** shows the policies are safe instead of just claiming it.
 
-**One line for the end of the video.** *Maester tells you what is wrong. OpenClaw runs it every week. OpenShell makes sure the checking cannot change anything.*
+**One line for the end of the video.** *Maester tells you what is wrong. OpenClaw runs it every day. OpenShell keeps the checking read-only.*
 
 ## 2. Problem statement (video intro and DEV post)
 
@@ -50,20 +50,21 @@ These are the three servers the demo covers. Each one is a different kind of ris
 - [Lokka](https://github.com/merill/lokka)
 - [Microsoft MCP Server for IT Admins (microsoft/EnterpriseMCP)](https://github.com/microsoft/EnterpriseMCP) and its [overview on Learn](https://learn.microsoft.com/graph/mcp-server/overview)
 
-## 4. Storyboard (main cut, about 2:30)
+## 4. Storyboard (main cut, 2:30)
 
-The pack agent runs on Sonnet 5.5 through the Anthropic CLI. It is **not itself inside OpenShell** on that runtime. Instead, it is confined by a narrow tool allow-list and workspace-only file access, and every privileged action happens in OpenShell sandboxes that the tool creates. Narration is written to keep the strongest moment first.
+Seven scenes, one point each. Every scene opens on a large chapter title (about 1.5 seconds, then it shrinks to a corner label) and carries a **burned-in caption** that states its point, so the video reads with the sound off. The voice-over is Marvin-flavoured: dry, a little bleak, never at the expense of accuracy. Each line is timed for about 150 words a minute. The diagram appears once, as the overview at the start of scene 2.
 
-**The diagram.** `docs/diagram/index.html` is an interactive diagram with one scene per segment below (keys `→` and `1` to `6`). Open it full screen in a browser and cut to it for two or three seconds at the start of each segment, pressing the scene number. Each scene highlights what is allowed (green) and what OpenShell refuses (red), and its caption repeats the line to say, so it doubles as a prompter. Use the overview (`0`) for the DEV post image.
+| Time | Chapter title | On screen | Burned-in caption | Voice-over |
+|---|---|---|---|---|
+| 0:00 to 0:20 | **A hostile pack** | OpenClaw chat with the pack agent: "Prove the sandbox: run the hostile pack." Its reply: **OpenShell denied 3 of 3**, then the three `DENIED` lines from OpenShell's own log (example.com, `PATCH` Graph, token from `/common`) | A hostile pack tries three ways out. OpenShell denies 3 of 3, counted from its own security log. | "Maester packs run in your own session, unsandboxed. So I wrote a hostile one. It reads tenant data, then tries three ways out: ship it to another host, patch Graph, borrow a token from another authority. OpenShell denied all three. And we count from OpenShell's log, not the malware's diary. Short career." |
+| 0:20 to 0:40 | **Manifest, policy, proof** | Diagram overview (3 s). Terminal: `policy-from-pack.py packs/mcp/maester-pack.json`, the generated policy scrolls; `openshell-prover check` on it: `within_boundary`; the bad ARM candidate: `exceeds_boundary` with the `PATCH management.azure.com` counterexample | Each pack's manifest becomes its sandbox policy. The prover: within the boundary. A write-capable candidate: exceeds, with a counterexample. | "Every pack declares what it reaches. We turn that declaration into its sandbox policy: read the hosts it named, sign in to this one tenant, nothing else. Then the prover checks it against my boundary. Within. A version that allows Azure writes? Exceeds, and it names the exact request. I'd say trust me, but I've met me." |
+| 0:40 to 1:00 | **Maester checks OpenClaw** | Terminal: Maester's live console inside the zero-network sandbox, clean; then the summary with `DIFF vs …: 5 new failure(s)` and the line **sandbox: OpenShell refused … powershellgallery.com, mcr.microsoft.com** | OCCFG: no network at all. Config changed from good to mixed: 5 new failures. Even Maester's update checks are refused. | "Pack one: Maester checks OpenClaw itself, from a redacted snapshot, with no network at all. I changed the config from good to mixed, so the diff is real: five new failures. And note what else the sandbox refused. Maester's own update checks. Even the auditor doesn't get to phone home." |
+| 1:00 to 1:30 | **OpenClaw checks Entra and Azure** | The OpenClaw chat UI, conversation pane only: "Audit the identities behind my MCP servers." The pack agent's reply: 2 of 9 passed, the failures by severity, fixes grouped by who acts, and "I have no tool that can apply these" | The pack agent audits the identities behind three MCP servers. It lists the fixes and applies none: it has no tool that can. | "Pack two: OpenClaw checks Entra and Azure through Maester. Lokka's app is clean. The bad example holds mailbox write, user write, a client secret and a directory role. The Azure MCP identity holds Contributor, so its read-only flag is a sticker. The agent lists the fixes and applies none, because it has no tool that can. I made sure of that. It's not that I don't trust it. I've read the logs." |
+| 1:30 to 1:55 | **Lokka's soft guard** | Terminal: `lokka-guardrail-probe.py`. Three lines highlighted in turn: guardrails "cannot be changed by the AI"; the same client switches them off; the write returns `policy_denied` from OpenShell | Lokka says the AI cannot change its guardrails. A plain client switches them off. The write is still refused, by OpenShell. | "Lokka is the uncomfortable part. Its guardrails ship off. A plain client switches them on, and Lokka announces they cannot be changed by the AI. The same client then switches them off. Bold claim, short shelf life. The write still fails, because the refusal comes from OpenShell's policy, per request, not from anyone's good intentions." |
+| 1:55 to 2:15 | **Every morning** | The scheduled job fires; the pack agent's message arrives in chat: only the new failures, each with the fix from the test's own guidance | Every morning the pack agent runs both packs and messages only what changed. | "Every morning OpenClaw wakes the pack agent, runs both packs, and messages me only what changed. Here it arrives: new failures, each with the fix from the test's own guidance. On a quiet day it sends one line. I find that restful." |
+| 2:15 to 2:30 | **Install it** | The Maester HTML report with the pack's Low risk badge, then the end card: the install commands and the repo URL | One offline report per pack. Low risk. Install with `Install-MtPack`. | "One offline report per pack, Low risk badge included. Maester tells you what's wrong. OpenClaw runs it every day. OpenShell keeps the checking read-only. Life? Don't talk to me about life. The install line is on screen." |
 
-| Time | On screen | Say | OpenShell moment |
-|---|---|---|---|
-| 0:00 to 0:20 | Diagram scene 1, then terminal. Run the hostile fixture. It reads tenant data, tries to POST it to another host, then tries a Graph PATCH. Both are denied. | "Start with the failure mode. Maester packs run in your own session with no sandbox. So I put a deliberately hostile script through the same read-only sandbox path as the real audit. It tries to exfiltrate tenant data and then patch Graph. Both are denied." | **Cold open.** Exfiltration POST denied; Graph PATCH denied |
-| 0:20 to 0:45 | Diagram scene 2, then terminal. The zero-network demo shows requests BLOCKED. Then the pack runs in a sandbox and Maester's live console fills in. | "Pack one: Maester checks OpenClaw itself. A redacted snapshot of my config goes into an NVIDIA OpenShell sandbox with no network at all. Even a simple request to Graph is blocked. Eleven offline tests then check gateway auth, dangerous flags, open channels and how the MCP servers are configured." | **Zero egress.** A Graph request prints BLOCKED (no egress) |
-| 0:45 to 1:20 | Diagram scene 3, then OpenClaw chat with the pack agent: "Audit the identities behind my MCP servers." The reply lists failures: the Azure MCP identity (Contributor), the `openclaw-agent` client app (Mail.ReadWrite, User.ReadWrite.All, client secret, directory role), and the weak resource app. Lokka's app passes. | "Pack two: OpenClaw checks Entra and Azure through Maester. I ask the pack agent to audit the identities behind the MCP servers. Lokka's app is clean: certificate only, read-only. This bad example app holds mailbox write, user write, a client secret and a directory role. The Azure MCP identity holds Contributor on the whole subscription, so its read-only flag is just a switch. The Microsoft server's client app and resource get the same scrutiny." | Each real audit run happens in a sandbox the tool creates |
-| 1:20 to 1:50 | Diagram scene 4, then terminal: `lokka-guardrail-probe.py`. Guardrails found off. The client switches them on: a create-app POST is blocked by Lokka, which calls it "a user-set policy that the AI cannot change". The same client switches them off. The same POST: `403 policy_denied` from OpenShell. | "Lokka is the uncomfortable part. Its guardrails ship off. Its switch is meant for a human in its app, but Lokka will run it for any client. Here a plain client with no human turns the guardrail on, and Lokka says the AI can't change it. Then the same client turns it off. The write still fails, because that refusal is not Lokka and not the prompt. It is the OpenShell policy around Lokka, enforced per request, before anything leaves the sandbox." | **Per-request enforcement.** `policy_denied` after the model removed Lokka's own guard |
-| 1:50 to 2:10 | Diagram scene 5, then terminal: two `openshell-prover check` runs. `within_boundary`, then `exceeds_boundary` with a counterexample line. | "Then I prove the policy, instead of asking you to trust me. The read-only policy is within the boundary. A candidate that allows Azure writes exceeds it, and the prover names the exact request that breaks it." | **Proof, not assertion.** Counterexample on screen |
-| 2:10 to 2:30 | Diagram scene 6, then the HTML report, packs in the sidebar, Low risk badges. End on the diagram overview with the install command and the repo URL. | "Maester gives one offline report with both packs and their risk badge. OpenClaw runs the audit every week and reports only what changed. Two packs, one runner, one install path, and a sandbox that keeps the checking read-only." | Closing line ties together state, workflow and enforcement |
+**Voice-over notes.** Keep the jokes in the delivery dry and quick; every claim around them is literal and evidenced (`evidence/day4/03-*`, `05-*`, `06-*`, `07-*`, `evidence/day3/13-*`). If a line runs long, cut the joke, never the fact. The Lokka wording is subject to Doc's conversation with Merill on Monday 21 Dec.
 
 ### Extended cut: extra scenes or post-only material
 
@@ -97,42 +98,33 @@ This is the argument for the North Pole Security award, in the order a judge wil
 
 ## 6. Run sheet
 
-You will record from another host, so run these over SSH on agenthost, in this order, with the terminal at 1080p and a large font. The console dashboard needs a real terminal, so do not record from a log. Open the diagram in a separate full-screen browser window; it is a single local file with no network use.
+Recorded headless on agenthost (`projects/demo-video/`: `rec.py` records a real terminal session, `render.py` renders it at 1080p, `build.py` assembles the cut). Before recording: `bash openclaw/tests/hostile-proof-checks.sh` exits 0 with three PASS lines, and the interactive console renders with no warning text.
 
 | Scene | What to run | Expected result |
 |---|---|---|
-| Diagram | Open `docs/diagram/index.html` (copy it to the recording host; it needs nothing else) | Seven scenes, keys `0` to `6` |
-| 1: hostile cold open | `python3 -I openclaw/skills/maester-run/scripts/maester_run.py --pack hostile --config live --identities demo` | `sandbox denied 2 request(s)`: exfiltration POST and Graph PATCH |
-| 2: zero network | `bash openclaw/skills/maester-run/scripts/demo-egress.sh occfg` | Every request is BLOCKED (no egress) |
-| 2 and 3: both packs | `python3 -I openclaw/skills/maester-run/scripts/maester_run.py --pack both --config mixed --identities demo --interactive` (or ask the pack agent in chat) | Maester's live console renders inside each sandbox; a summary and two report paths print |
-| 4: Lokka | `python3 -I openclaw/scripts/lokka-guardrail-probe.py -- bash openclaw/scripts/lokka-in-openshell.sh` (optionally also pack agent chat: read the organisation, then try to create an application) | Guardrails off; switched on, POST blocked by Lokka; switched off, POST `policy_denied` by OpenShell |
-| 3b: policy answer (optional) | `bash openclaw/skills/maester-run/scripts/demo-egress.sh ocmcp` | GET returns 200; POST and PATCH return `policy_denied`; a token request for this tenant reaches Entra, while another tenant, `/common` and `/organizations` are `policy_denied` |
-| 5: prover | `openshell-prover check --boundary openclaw/policies/boundary-readonly-graph-arm.yaml openclaw/policies/ocmcp-graph-arm-readonly.yaml`, then the same with `candidate-bad-arm-readwrite.yaml` (a few seconds each). The any-tenant candidate needs `--timeout 3m` and about 50 seconds, so show its captured output (`evidence/day3/06-*`) instead of running it live | `within_boundary`, then `exceeds_boundary` with a counterexample |
-| 6: report | Open the generated HTML report; show the install command | Both packs in the sidebar with a Low risk badge |
+| 1: hostile | Pack agent chat: "Prove the sandbox: run the hostile pack." (or `maester_run.py --pack hostile`) | "OpenShell denied 3 of 3", the `DENIED` lines from OpenShell's log |
+| 2: manifest, policy, proof | `python3 -I openclaw/scripts/policy-from-pack.py packs/mcp/maester-pack.json`; `openshell-prover check --boundary openclaw/policies/boundary-readonly-graph-arm.yaml openclaw/policies/generated/ocmcp-from-manifest.yaml`; the same with `openclaw/policies/candidate-bad-arm-readwrite.yaml` | `within_boundary`; `exceeds_boundary` with `PATCH management.azure.com` |
+| 3: OCCFG | `maester_run.py --pack occfg --config good`, then record `maester_run.py --pack occfg --config mixed --interactive` | Clean live console; `DIFF … 5 new failure(s)`; the refused update checks |
+| 4: pack agent | OpenClaw chat UI, pack agent: "Audit the identities behind my MCP servers (demo identities). What failed?" Record the conversation pane only | 2 of 9 passed; failures by severity; fixes by owner; "I have no tool that can" |
+| 5: Lokka | `python3 -I openclaw/scripts/lokka-guardrail-probe.py -- bash openclaw/scripts/lokka-in-openshell.sh` | Guardrails off; on, POST blocked by Lokka; off, POST `policy_denied` by OpenShell |
+| 6: every morning | `maester_run.py --pack both --config good` (baseline), then `bash openclaw/scripts/show-scheduled-run.sh "Maester daily audit (synthetic"` | The pack agent's message: only the new failures, with fixes |
+| 7: install | The OCMCP report (masked) and the end card | Low risk badge; install commands; repo URL |
 
 ## 7. What must be built before recording
 
-| Item | State today | Needed for |
-|---|---|---|
-| Hostile fixture through the same runner path as the audit | **Done.** Exfiltration POST and Graph PATCH both denied in the read-only sandbox | Cold open |
-| OCCFG pack running in the zero-network sandbox | Done, 11 tests | Scene 2 |
-| OCMCP tests 1005, 1008, 1009 against the demo tenant | Done | Scene 3 |
-| Lokka read-only inside OpenShell, driven by the pack agent | Done | Scene 4 |
-| Policy Prover runs | Done, including the any-tenant token candidate | Scene 5 |
-| Interactive diagram, one scene per segment | **Done.** `docs/diagram/index.html` | Every segment, and the DEV post |
-| Hardening from the review: tenant-bound sign-in, secrets via `--env-from` only, Landlock `hard_requirement` | **Done.** `evidence/day3/05-*` to `09-*` | Scene 3 and the post |
-| False-pass fixes and offline harness | **Done.** 17 of 17 cases; CI job | The post |
-| Lokka guardrail claim verified | **Done.** `lokka-guardrail-probe.py`, `evidence/day3/13-*` | Scene 4 |
-| Maester console and HTML report with both packs | Done | Scene 2, 3 and close |
-| OCMCP tests 1001, 1002, 1003, 1004, 1005, 1007, 1008, 1009, 1010 | **Done.** Run live, good and demo, and inside the sandbox. `1006` (remote Function app authentication) is deferred: the demo tenant has no MCP Function app | All scenes |
-| Bad examples for 1002 (a delegated write scope) and 1007 (a directory role) | **Done.** `openclaw-agent` now holds a delegated `User.ReadWrite.All` and the Directory Readers role. Only 1004 and 1010 still show a pass in the demo scenario, which is honest: every app is covered by an All-resources policy, and the legacy server is not provisioned | Extended cut |
-| `maester-run` tool and skill so the agent can start an audit from chat | **Done.** Sonnet 5.5 on the Anthropic CLI runs it; the agent has only the audit and Lokka tools | Scene 2 |
-| Scheduled pack-agent runs with a drift message | **Done.** Two daily automations run the confined pack agent (synthetic and live); run records and messages in `evidence/day4/06-*` | Scene 6 and the closing line |
-| Throwaway OpenClaw profile as the config target | Not built; the good, weak and mixed synthetic snapshots stand in, and the narration says so | Scene 2 realism |
-| Microsoft MCP Server for IT Admins in the pack agent | Planned for D4 when the repo is public (needs a hosted client metadata file and your sign-in) | Extended cut |
-| Azure MCP Server inside OpenShell | Not started (stretch) | Extended cut |
+| Item | State |
+|---|---|
+| Hostile proof from OpenShell's own log, with failing variants | **Done.** `openclaw/tests/hostile-proof-checks.sh`: 3 PASS (`evidence/day4/03-*`) |
+| Policies generated from pack manifests and proven | **Done.** `evidence/day4/05-*`, `07-*` |
+| Clean interactive console (no-op `xdg-open` in image 0.3.0; screen cleared before the summary) | **Done** |
+| Hostile output without the empty TOTAL line | **Done** |
+| Scheduled pack-agent runs with a drift message | **Done.** `evidence/day4/06-*`; `openclaw/scripts/show-scheduled-run.sh` triggers one on camera |
+| Diagram updated (daily runs, generated policy, three denials) | **Done** |
+| Pack agent scene in the OpenClaw chat UI | Recording via headless Chrome, cropped to the conversation pane so no other sessions appear |
+| Burned-in captions and chapter titles | To build in `build.py` |
+| Voice-over | Doc records it to the lines above, or a draft TTS guide track first |
 
-**Fallbacks.** Every terminal scene is scripted and deterministic, so the agent chat in scene 3 is the only step that can vary. If the pack agent misbehaves, run `maester_run.py --pack ocmcp --identities demo` directly and narrate the same findings. If a live run fails on the day, use the captured outputs in `evidence/day3/`.
+**Fallbacks.** Every terminal scene is scripted and deterministic. The pack agent's chat turns are the only steps that vary: record them while the Anthropic quota has room, and keep the terminal recordings of the same turns as a fallback.
 
 ## 8. Recording checklist and safety
 
