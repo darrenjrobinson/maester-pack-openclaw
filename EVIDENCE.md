@@ -144,6 +144,10 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - **Finding (Maester 3.0.0):** after `Install-MtPack` records a pack in `~/.maester/maester-config.json`, the `GlobalSettings` of a `maester-config.json` in the current folder did not reach the pack's tests: all 11 errored with an empty snapshot path, although Maester reported reading config from that folder. Passing `-Config` (hashtable or path) works, so the README uses it and explains why.
 - Still to test at release: the `Install-MtPack darrenjrobinson/maester-pack-openclaw/packs/config` line, which needs the repo public.
 
+### Day 4: prover candidates realigned (19 Dec)
+- Recording the demo showed that `candidate-bad-arm-readwrite.yaml` and `candidate-bad-lokka-readwrite.yaml` still carried the old any-path sign-in rules. After step 3 tightened the boundary, the prover's counterexample for them became a sign-in `GET /a` instead of the ARM write each candidate exists to show. Their sign-in rules now match the tenant-bound policy, so each differs from the real policy only by its one deliberate flaw: both now exceed the boundary with `PATCH` on `management.azure.com`, and the real policies stay `within_boundary` (`evidence/day4/02-*`).
+- The diagram has a `?video` mode for screen recording (no navigation or prompter column).
+
 ## Rules we follow
 
 1. Capture at the time, with `evidence/scripts/capture.sh <day> <label> -- <command>`. Do not reconstruct later.

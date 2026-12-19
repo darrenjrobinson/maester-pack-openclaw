@@ -34,7 +34,8 @@ network_policies:
         protocol: rest
         enforcement: enforce
         rules:
-          - allow: { method: GET, path: "/**" }
-          - allow: { method: POST, path: "/*/oauth2/v2.0/token" }
+          - allow: { method: GET, path: "/__TENANT_ID__/**" }
+          - allow: { method: GET, path: "/common/discovery/**" }
+          - allow: { method: POST, path: "/__TENANT_ID__/oauth2/v2.0/token" }
     binaries:
       - path: /usr/local/bin/node

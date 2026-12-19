@@ -1,0 +1,24 @@
+# captured: 2026-12-19T12:05:16+11:00
+# host:     agenthost
+# command:  openshell-prover check: both write-capable candidates against their boundaries, after aligning their sign-in rules with the tenant-bound policy
+
+== candidate-bad-arm-readwrite vs boundary-readonly-graph-arm
+result: exceeds_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+counterexample: network binary=- ancestor_binary=- binary_identity_required=false host=management.azure.com:443 destination_ip=::1:0:0 trusted_gateway=false protocol=rest method=PATCH path=/
+
+== candidate-bad-lokka-readwrite vs boundary-readonly-lokka
+result: exceeds_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+counterexample: network binary=- ancestor_binary=- binary_identity_required=false host=management.azure.com:443 destination_ip=::1:0:0 trusted_gateway=false protocol=rest method=PATCH path=/
+
+== ocmcp-graph-arm-readonly vs boundary-readonly-graph-arm
+result: within_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+
+== lokka-readonly vs boundary-readonly-lokka
+result: within_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+
+
+# exit: 0
