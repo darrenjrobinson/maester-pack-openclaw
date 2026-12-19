@@ -139,9 +139,8 @@ Recorded headless on agenthost (`projects/demo-video/`: `rec.py` records a real 
 ## 9. DEV post outline
 
 - **Title** (a judge may never have heard of Maester, so the title sells the idea and the first line explains the tool):
-  - **Recommended:** *I Let an AI Agent Security-Test My Microsoft Tenant. Every Check Runs in a Sandbox It Can't Escape.*
-  - *Who Audits the Auditor? An AI Agent That Checks Itself, and Your Microsoft Cloud, Every Morning*
-  - *Santa's Security Elf: Daily Microsoft Security Checks by an Agent That Can't Change a Thing*
+  - **Chosen (Doc, 20 Dec):** *Who Audits the Auditor? An AI Agent That Checks Itself and Your Microsoft Cloud Every Morning, Every Check Locked in a Sandbox*
+  - Keep the sandbox claim about the checks, not the agent: the agent runs outside OpenShell; every audit, the hostile pack and Lokka run inside it.
   - First line under the title: "Maester is the community's open-source security test framework for Microsoft 365 and Entra. I built two Maester packs, an OpenClaw agent that runs them every morning, and an NVIDIA OpenShell fence around every check."
 - **The scale line:** one tenant here, but the runner takes its tenant from one env file, so an MSP or consultancy could schedule it across every tenant it looks after. Say "could": multi-tenant scheduling is not built.
 
