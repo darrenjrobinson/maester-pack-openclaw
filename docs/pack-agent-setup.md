@@ -48,6 +48,41 @@ openclaw automations runs <job-id>     # the run record: status, model, duration
 
 The agent's scheduled-run rules are in `openclaw/agent/AGENTS.md`: run with the given parameters, report only new failures (with the fix steps the tool returns from each test's guidance) and fixed tests, and reply in one line when nothing changed.
 
+## Microsoft MCP Server for Enterprise (IT Admins) in the pack agent
+
+Microsoft's hosted server (`https://mcp.svc.cloud.microsoft/admin`) acts as the signed-in administrator. It runs at Microsoft, so it cannot be put in a sandbox; the controls are the client app, the tool filter and the user's roles.
+
+**Why not OpenClaw's own MCP OAuth.** The server accepts a pre-registered client only. Its protected-resource metadata names `login.microsoftonline.com/organizations/v2.0` as the authorization server and Microsoft lists it as "CIMD not supported yet", so a client-ID metadata document cannot work, and OpenClaw's MCP OAuth has no field for a pre-registered client ID. mcporter has one, so it signs in and OpenClaw talks to it as a local stdio MCP server.
+
+```bash
+# 1. Private mcporter config (outside the repo; mode 600). <client-app-id> is your public client app
+#    ("Microsoft MCP Client"), with http://127.0.0.1:3434/callback under Mobile and desktop applications.
+cat > ~/.openclaw/secrets/maester-pack/mcporter-msadmin.json <<'EOF'
+{ "mcpServers": { "msadmin": {
+    "baseUrl": "https://mcp.svc.cloud.microsoft/admin", "auth": "oauth",
+    "oauthClientId": "<client-app-id>", "oauthRedirectUrl": "http://127.0.0.1:3434/callback",
+    "lifecycle": "keep-alive" } } }
+EOF
+
+# 2. Sign in once (delegated, as an administrator). On a headless host, open the printed URL elsewhere and
+#    send the final http://127.0.0.1:3434/callback?code=... address to the listener with curl.
+mcporter --config ~/.openclaw/secrets/maester-pack/mcporter-msadmin.json --oauth-timeout 3600000 auth msadmin --no-browser
+
+# 3. Register the bridge with READ tools only: request_access and the post/patch/put/delete tools are never exposed.
+openclaw mcp add msadmin --no-probe --command "$(command -v mcporter)" \
+  --arg --config --arg ~/.openclaw/secrets/maester-pack/mcporter-msadmin.json --arg serve --arg --servers --arg msadmin --arg --stdio \
+  --connect-timeout 30 --timeout 120 \
+  --include 'msadmin__microsoft_graph_suggest_queries,msadmin__microsoft_graph_get,msadmin__microsoft_graph_list_properties'
+
+# 4. Only the pack agent may use it
+openclaw config set agents.entries.maesterpack.tools.allow '["maester__*","lokka__*","msadmin__*","session_status"]' --strict-json
+openclaw config set agents.entries.<other>.tools.deny '["lokka__*","maester__*","msadmin__*"]' --strict-json
+```
+
+Proof: the pack agent lists exactly the three read tools and answers a user count with a read-only `GET /v1.0/users/$count` (`evidence/day5/01-*`). The token cache holds a refresh token, so the sign-in renews itself.
+
+**Gotchas.** mcporter keeps a per-user daemon for keep-alive servers. If that daemon is first started from a shell that has `HTTP(S)_PROXY` set, the bridge inherits the proxy and fails with `Proxy response (407)`; stop it (`mcporter daemon stop`) and let the Gateway start it. OCCFG 1014 (supported endpoint) skips this server, because its URL now lives in the mcporter config behind the bridge rather than in OpenClaw's; 1013 (write tools filtered) passes.
+
 ## Why the agent is confined this way
 
 On the Anthropic CLI runtime the agent process is not itself inside OpenShell. Exec is not routed into one, host files were readable before `workspaceOnly` was set, and skills are advertised at sandbox paths the agent cannot open. Confinement therefore comes from the tool allow-list and workspace-only file access, plus the OpenShell sandboxes the tool creates for each pack or hostile-fixture run. The instructions live in `AGENTS.md` for the same reason: the agent cannot read a skill file from a sandbox path.

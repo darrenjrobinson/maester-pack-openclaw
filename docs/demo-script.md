@@ -68,7 +68,7 @@ Seven scenes, one point each. Every scene opens on a large chapter title (about 
 
 ### Extended cut: extra scenes or post-only material
 
-- **Microsoft MCP Server for IT Admins in the pack agent (post only, after the repo is public).** Sign in as the client app, ask a read question ("how many users are in the tenant?"), then show that `request_access` and the write tools are not exposed. Close with the migration point: leftover `MCP.*` grants to the deprecated server fail test 1010.
+- **Microsoft MCP Server for IT Admins in the pack agent (done 20 Dec; post or extended cut).** Through an mcporter bridge, because the server accepts only a pre-registered client and does not support CIMD. The agent sees three read tools only (`evidence/day5/01-*`). Sign in as the client app, ask a read question ("how many users are in the tenant?"), then show that `request_access` and the write tools are not exposed. Close with the migration point: leftover `MCP.*` grants to the deprecated server fail test 1010.
 - **Azure MCP in a sandbox (stretch).** The same pattern as Lokka: the server runs inside OpenShell with a read-only Azure Resource Manager policy.
 - **Install screen.** `Install-MtPack` shows "Adds 11 tests", "Reaches: only the services its tests list", "Risk: LOW". This is Maester's own pack trust model working in our favour.
 - **Good against weak resource apps.** Test 1003 passes the single-tenant app that requires assignment and fails the multi-tenant one that does not.

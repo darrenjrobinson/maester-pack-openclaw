@@ -82,6 +82,10 @@ The orchestration lives in `openclaw/skills/maester-run/`, `openclaw/scripts/` a
    Add `--interactive` for Maester's live console. Each run gets a fresh sandbox, is compared with the last run of the same pack and settings, and is stored under `~/.local/share/marvin/maester-runs/`.
 6. **OpenClaw.** Register the MCP tool and the pack agent as in `docs/pack-agent-setup.md`.
 
+## Microsoft MCP Server for Enterprise
+
+The pack agent can also use Microsoft's hosted MCP Server for Enterprise (IT Admins), signed in as an administrator through a pre-registered public client. It sees **read tools only** (`microsoft_graph_get`, `suggest_queries`, `list_properties`); `request_access` and the write tools are filtered out. The server cannot be sandboxed because Microsoft hosts it, so the controls are the client app (checked by OCMCP 1001 and 1002), the tool filter and the user's roles. Setup, including why it goes through mcporter: `docs/pack-agent-setup.md`.
+
 ## Scheduled runs
 
 Two OpenClaw automations make the confined pack agent run both packs every morning: one on the synthetic config (publishable records), one on the live redacted config (private). The agent compares each run with the previous run of the same kind and messages only what changed, for example "Fixed since …: MP.OCCFG.1002, 1004, 1006, 1013, 1014", or one line when nothing changed. Run records: `evidence/day4/06-*`. Setup: `docs/pack-agent-setup.md`.

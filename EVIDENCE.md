@@ -19,6 +19,7 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 | Reproducible: the README quick start works on a clean machine | `evidence/day4/01-*` | Done 2026-12-19 from a local copy; GitHub install at release |
 | Hostile proof is authoritative: denials counted from OpenShell's own log | `openclaw/tests/hostile-proof-checks.sh`, `evidence/day4/03-*` | Done 2026-12-19 |
 | Sandbox policies are generated from the pack manifests and proven | `openclaw/scripts/policy-from-pack.py`, `openclaw/policies/generated/`, `evidence/day4/05-*`, `07-*` | Done 2026-12-19 |
+| Microsoft MCP Server for Enterprise in the pack agent, read tools only | `docs/pack-agent-setup.md`, `evidence/day5/01-*` | Done 2026-12-20 |
 | Hostile pack is blocked by policy, not by luck | `openclaw/fixtures/hostile-pack/`, hostile runner output and denied-write / denied-exfil captures | Done 2026-12-18 |
 
 ## Daily log
@@ -157,6 +158,13 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - **Policies generated from manifests.** `policy-from-pack.py` emits the real schema; the runner generates each pack's policy from its manifest for every run. Good 11/11 and 9/9, demo 2/9, hostile 3/3 under them; the prover finds both within their boundaries (`evidence/day4/05-*`, `07-*`).
 - **OpenClaw in the loop.** The scheduled job now runs as the confined pack agent, not as Marvin. OpenClaw refused to run it on `claude-cli` because that runtime cannot honour the agent's sandbox, so scheduled turns use `openai/gpt-5.4`. The scheduled session resolves to `runtime: sandboxed`, `backend: openshell` (`evidence/day4/08-*`); since the agent's only tools are the two audit tools (MCP calls on the Gateway host), the work runs in the per-run sandboxes the tool creates, not in that session sandbox. Triggered today: synthetic job "No change since …: 12 still failing"; a seeded change (good config) produced a message listing only the 5 fixed OCCFG tests; the live job succeeded (content private) (`evidence/day4/06-*`). The agent's scheduled-run rules and the tool's per-failure fix steps are in `openclaw/agent/AGENTS.md` and `maester_run.py`.
 - **Found by the new log reading:** in the zero-network sandbox OpenShell refused Maester's own update checks (PowerShell Gallery, mcr.microsoft.com); in the OCMCP sandbox also Azure PowerShell telemetry (dc.services.visualstudio.com). Each run now reports these.
+
+### Day 5: Sun 20 Dec, Microsoft MCP Server for Enterprise in the pack agent
+- The repo is public; a full-history secret scan found no private values (only built-in role IDs and the pack GUIDs).
+- The planned route (a client-ID metadata document served from the public repo) does not work: the server's metadata names `organizations/v2.0`, and Microsoft lists it as "CIMD not supported yet". OpenClaw's MCP OAuth has no pre-registered client ID field, so mcporter signs in with the existing public client app and OpenClaw talks to `mcporter serve --stdio`.
+- The pack agent sees exactly three read tools; `request_access` and the four write tools are filtered out. It answered a user count with a read-only `GET /v1.0/users/$count` (`evidence/day5/01-*`). Only the pack agent may use the tools; Marvin and Shadowverse deny `msadmin__*`.
+- Found on the way: an mcporter daemon started from a shell with `HTTP(S)_PROXY` set makes the Gateway's bridge fail with HTTP 407; stopping it let the Gateway start a clean one.
+- The diagram is now on a white background and shows the hosted server outside OpenShell. A quoting bug from 19 Dec had blanked it; a CI job now syntax-checks its script.
 
 ## Rules we follow
 

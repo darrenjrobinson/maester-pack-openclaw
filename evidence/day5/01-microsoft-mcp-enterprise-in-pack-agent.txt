@@ -1,0 +1,19 @@
+# captured: 2026-12-20T08:21:07+11:00
+# host:     agenthost
+# command:  openclaw mcp status --verbose (msadmin entry); then the pack agent asked to list its msadmin tools and count users, read-only
+
+- msadmin: stdio tool-filtered
+  launch: /home/marvin/.local/bin/mcporter --config <private>/mcporter-msadmin.json serve --servers msadmin --stdio
+  timeouts: connect=30000ms request=120000ms
+  tools: {"include":["msadmin__microsoft_graph_suggest_queries","msadmin__microsoft_graph_get","msadmin__microsoft_graph_list_properties"]}
+
+Loading the msadmin tool schemas first.
+Asking msadmin for a query template to count users.
+**msadmin tools I can see (3):**
+1. `msadmin__microsoft_graph_get`: read-only Graph GET.
+2. `msadmin__microsoft_graph_list_properties`: returns the Graph beta schema for an entity.
+3. `msadmin__microsoft_graph_suggest_queries`: suggests Graph request templates.
+None of the three can write. The only request method is GET.
+**Users in this tenant: 3.** I got this from a read-only `GET /v1.0/users/$count`. It counts all user objects, including guests and disabled accounts. I've left out the IDs, including the request IDs the response returned.
+
+# exit: 0
