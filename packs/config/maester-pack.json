@@ -4,6 +4,7 @@
   "Guid": "afd4e25d-a3a9-414f-8219-b978229ef11e",
   "Name": "OpenClaw Configuration",
   "Description": "Checks the security configuration of an OpenClaw installation from a redacted snapshot. Offline: no network, no tenant, no Graph.",
+  "Banner": "assets/banner.png",
   "Version": "0.1.0",
   "Publisher": "darrenjrobinson",
   "License": "MIT",

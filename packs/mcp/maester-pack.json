@@ -4,6 +4,7 @@
   "Guid": "3e2dcbde-6f05-4f55-add8-6a5f43dd1bf3",
   "Name": "OpenClaw MCP Servers (Entra and Azure)",
   "Description": "Checks the Entra app registrations, consent, Conditional Access and Azure access behind the MCP servers that OpenClaw uses against Entra and Azure. Read-only.",
+  "Banner": "assets/banner.png",
   "Version": "0.1.0",
   "Publisher": "darrenjrobinson",
   "License": "MIT",
