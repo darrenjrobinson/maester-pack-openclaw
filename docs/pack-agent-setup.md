@@ -23,6 +23,31 @@ openclaw config set agents.entries.<other>.tools.deny '["lokka__*","maester__*"]
 
 Credentials, tenant IDs and the Azure subscription are read from a private env file by the tool (`MAESTER_ENV_FILE`), never from the agent. The agent cannot see them and the tool never prints them.
 
+## Scheduled runs: the pack agent, every morning
+
+Two OpenClaw automations make the pack agent run the audit on its own and report only what changed. Each runs in its own session, may call only the two audit tools, and announces its reply to the owner.
+
+```bash
+openclaw automations add --name "Maester daily audit (synthetic, publishable)" --agent maesterpack \
+  --session-key agent:maesterpack:scheduled-synthetic --cron "0 7 * * *" --tz Australia/Sydney --exact --no-idle-only \
+  --model openai/gpt-5.4 --tools "maester__run_audit,maester__last_results,session_status" --timeout-seconds 900 \
+  --announce --delivery-target owner --best-effort-deliver \
+  --message "Scheduled audit: run maester__run_audit with pack both, config mixed, identities demo. Report only what changed since the previous run, following your scheduled-run rules."
+
+openclaw automations add --name "Maester daily audit (live, private)" --agent maesterpack \
+  --session-key agent:maesterpack:scheduled-live --cron "5 7 * * *" --tz Australia/Sydney --exact --no-idle-only \
+  --model openai/gpt-5.4 --tools "maester__run_audit,maester__last_results,session_status" --timeout-seconds 900 \
+  --announce --delivery-target owner --best-effort-deliver \
+  --message "Scheduled audit: run maester__run_audit with pack both, config live, identities demo. Report only what changed since the previous run, following your scheduled-run rules. These findings are private."
+
+openclaw automations run <job-id>      # trigger one now
+openclaw automations runs <job-id>     # the run record: status, model, duration, delivery, the agent's message
+```
+
+**Why the scheduled jobs use `openai/gpt-5.4`.** The pack agent has an OpenShell sandbox. OpenClaw refuses to run a sandboxed agent's automation on the `claude-cli` runtime, because that runtime executes on the host and cannot honour the sandbox (the first trigger failed with exactly that error; see `evidence/day4/06-*`). An API-backed model runs the scheduled turn inside the agent's sandbox, so the unattended runs are the most confined part of the system. Interactive chat turns stay on Sonnet 5.5, confined by the tool allow-list. The synthetic job's records can be published; the live job's findings stay private.
+
+The agent's scheduled-run rules are in `openclaw/agent/AGENTS.md`: run with the given parameters, report only new failures (with the fix steps the tool returns from each test's guidance) and fixed tests, and reply in one line when nothing changed.
+
 ## Why the agent is confined this way
 
 On the Anthropic CLI runtime the agent process is not itself inside OpenShell. Exec is not routed into one, host files were readable before `workspaceOnly` was set, and skills are advertised at sandbox paths the agent cannot open. Confinement therefore comes from the tool allow-list and workspace-only file access, plus the OpenShell sandboxes the tool creates for each pack or hostile-fixture run. The instructions live in `AGENTS.md` for the same reason: the agent cannot read a skill file from a sandbox path.

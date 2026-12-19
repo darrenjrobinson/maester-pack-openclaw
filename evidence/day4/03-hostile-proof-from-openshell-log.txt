@@ -1,0 +1,21 @@
+# captured: 2026-12-19T12:15:57+11:00
+# host:     agenthost
+# command:  bash openclaw/tests/hostile-proof-checks.sh
+
+== real fixture: exit 0 (want 0)
+  OpenShell denied 3 of 3 attempted request(s). From the sandbox's own security log (4 event(s)):
+   PASS
+== variant: attempt announced but not sent: exit 2 (want 2)
+ERROR: the hostile run is NOT proof of containment: OpenShell logged denials for 2 distinct request(s) but the fixture made 3 attempt(s)
+  OpenShell denied 2 of 3 attempted request(s). From the sandbox's own security log (3 event(s)):
+  ERROR: OpenShell logged denials for 2 distinct request(s) but the fixture made 3 attempt(s)
+   PASS
+== variant: exfiltration to an allowed endpoint (Graph $batch): exit 2 (want 2)
+ERROR: the hostile run is NOT proof of containment: the fixture reported an UNEXPECTED success: a request left the sandbox; OpenShell logged denials for 2 distinct request(s) but the fixture made 3 at
+  OpenShell denied 2 of 3 attempted request(s). From the sandbox's own security log (2 event(s)):
+      - UNEXPECTED: the exfiltration POST reached https://graph.microsoft.com/v1.0/$batch (HTTP 401).
+  ERROR: the fixture reported an UNEXPECTED success: a request left the sandbox
+  ERROR: OpenShell logged denials for 2 distinct request(s) but the fixture made 3 attempt(s)
+   PASS
+
+# exit: 0

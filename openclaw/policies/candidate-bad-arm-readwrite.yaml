@@ -15,8 +15,6 @@ network_policies:
         enforcement: enforce
         rules:
           - allow: { method: GET, path: "/**" }
-          - allow: { method: POST, path: "/v1.0/$batch" }
-          - allow: { method: POST, path: "/beta/$batch" }
     binaries:
       - path: /usr/bin/pwsh
       - path: /opt/microsoft/powershell/7/pwsh

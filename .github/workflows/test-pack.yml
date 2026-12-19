@@ -33,3 +33,14 @@ jobs:
         run: |
           Install-Module Maester -RequiredVersion 3.0.0 -Scope CurrentUser -Force
           ./openclaw/tests/ocmcp-false-pass.ps1
+
+  generated-policies:
+    # The sandbox policies are generated from each pack's manifest (Uses). Fail if a manifest changed without regenerating.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regenerate and compare
+        run: |
+          python3 -I openclaw/scripts/policy-from-pack.py packs/config/maester-pack.json -o openclaw/policies/generated/occfg-from-manifest.yaml
+          python3 -I openclaw/scripts/policy-from-pack.py packs/mcp/maester-pack.json -o openclaw/policies/generated/ocmcp-from-manifest.yaml
+          git diff --exit-code openclaw/policies/generated/

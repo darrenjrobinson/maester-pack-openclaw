@@ -1,9 +1,9 @@
 # CANDIDATE (bad): identical to ocmcp-graph-arm-readonly.yaml except the token endpoint accepts ANY tenant.
 # A pack holding a credential for another tenant could sign in there and use this sandbox as a relay.
 # The prover must report exceeds_boundary against boundary-readonly-graph-arm.yaml.
-# Pack OCMCP: reads Entra (Graph) and Azure (ARM). GET everywhere; POST only to the token endpoint
-# and the Graph batch endpoint. Everything else is denied. The app's own read-only permissions are
-# the second layer, because a Graph $batch POST can carry sub-requests the proxy cannot see.
+# Pack OCMCP: reads Entra (Graph) and Azure (ARM). GET only, plus POST to this tenant's token endpoint.
+# Graph $batch is NOT allowed: a batch POST can carry write sub-requests the proxy cannot see, and Maester
+# does not need it (good 9/9 and demo 2/9 are unchanged without it). The app's read-only permissions are the second layer.
 version: 1
 filesystem_policy:
   include_workdir: true
@@ -20,8 +20,6 @@ network_policies:
         enforcement: enforce
         rules:
           - allow: { method: GET, path: "/**" }
-          - allow: { method: POST, path: "/v1.0/$batch" }
-          - allow: { method: POST, path: "/beta/$batch" }
     binaries:
       - path: /usr/bin/pwsh
       - path: /opt/microsoft/powershell/7/pwsh

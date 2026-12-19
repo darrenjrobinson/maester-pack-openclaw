@@ -71,7 +71,7 @@ The pack agent runs on Sonnet 5.5 through the Anthropic CLI. It is **not itself 
 - **Azure MCP in a sandbox (stretch).** The same pattern as Lokka: the server runs inside OpenShell with a read-only Azure Resource Manager policy.
 - **Install screen.** `Install-MtPack` shows "Adds 11 tests", "Reaches: only the services its tests list", "Risk: LOW". This is Maester's own pack trust model working in our favour.
 - **Good against weak resource apps.** Test 1003 passes the single-tenant app that requires assignment and fails the multi-tenant one that does not.
-- **Weekly drift.** The scheduled run sends one message with only what changed. Maester's console already shows "Drift since last run".
+- **Daily drift message.** The pack agent's scheduled run sends one message with only what changed, for example "Fixed since …: MP.OCCFG.1002, 1004, 1006, 1013, 1014" (`evidence/day4/06-*`). Show it arriving in chat as the closing scene.
 - **The runtime finding.** The Anthropic CLI runtime does not place the agent itself inside OpenShell. The confinement story is therefore: narrow tool allow-list, workspace-only file access, and privileged work moved into sandboxes created by the audit tool.
 
 ## 5. Why NVIDIA OpenShell is the key
@@ -90,10 +90,10 @@ This is the argument for the North Pole Security award, in the order a judge wil
 **Be honest about the limits, on camera or in the post:**
 
 - **Microsoft's MCP Server for IT Admins is hosted, so it cannot run in a sandbox.** For that server the controls are the client app registration, the tool filter and the signed-in user's roles, and the packs check all three. Say this plainly: OpenShell is the boundary for the servers that run on your machine.
-- A read-only method filter is not a guarantee that a `GET` has no side effect, and a Graph `$batch` request can carry sub-requests the proxy cannot see. The app's read-only permissions are the second layer.
+- A read-only method filter is not a guarantee that a `GET` has no side effect, and a Graph `$batch` request can carry sub-requests the proxy cannot see, so `$batch` is not allowed at all (Maester never needed it). The app's read-only permissions are the second layer.
 - On the Anthropic CLI runtime the agent process is **not itself inside OpenShell**: exec is not routed into one, it could read host files before the confinement was added, and its skills were advertised at sandbox paths it cannot open. The pack agent is therefore confined by an allow-list of two tool families and workspace-only file access, and every privileged action happens in an OpenShell sandbox the tool creates. Say this plainly.
 - Tests can be wrong too. Two false passes were caught by running the bad examples (one passed an identity with Contributor), and an offline harness of 17 fake-tenant cases found 13 more in the old code: inherited Azure roles, custom roles, permissions on resources other than Graph. All are fixed and the harness runs in CI. Say so: it shows why good-versus-bad examples matter.
-- **Credentials inside the sandbox.** OpenShell's credential providers cannot do an Entra certificate sign-in, so the certificate is readable inside the sandbox during a run. The boundary is that it cannot leave: read-only egress to this tenant only, and the sandbox is deleted afterwards.
+- **Credentials inside the sandbox.** OpenShell's credential providers cannot do an Entra certificate sign-in, so the certificate is readable inside the sandbox during a run. Say "contained", not "cannot leave": the credential is limited by read-only egress, a token endpoint bound to this tenant and the app's read-only permissions. Graph stays reachable, so a pack carrying its own token for another tenant could still send data out in GET URLs. Graph `$batch` is blocked because it can hide write sub-requests.
 
 ## 6. Run sheet
 
@@ -127,7 +127,7 @@ You will record from another host, so run these over SSH on agenthost, in this o
 | OCMCP tests 1001, 1002, 1003, 1004, 1005, 1007, 1008, 1009, 1010 | **Done.** Run live, good and demo, and inside the sandbox. `1006` (remote Function app authentication) is deferred: the demo tenant has no MCP Function app | All scenes |
 | Bad examples for 1002 (a delegated write scope) and 1007 (a directory role) | **Done.** `openclaw-agent` now holds a delegated `User.ReadWrite.All` and the Directory Readers role. Only 1004 and 1010 still show a pass in the demo scenario, which is honest: every app is covered by an All-resources policy, and the legacy server is not provisioned | Extended cut |
 | `maester-run` tool and skill so the agent can start an audit from chat | **Done.** Sonnet 5.5 on the Anthropic CLI runs it; the agent has only the audit and Lokka tools | Scene 2 |
-| Weekly automation with a drift message | **Done.** `Maester weekly audit` scheduled for Monday 07:00 Sydney; first unattended run Mon 21 Dec | Extended cut |
+| Scheduled pack-agent runs with a drift message | **Done.** Two daily automations run the confined pack agent (synthetic and live); run records and messages in `evidence/day4/06-*` | Scene 6 and the closing line |
 | Throwaway OpenClaw profile as the config target | Not built; the good, weak and mixed synthetic snapshots stand in, and the narration says so | Scene 2 realism |
 | Microsoft MCP Server for IT Admins in the pack agent | Planned for D4 when the repo is public (needs a hosted client metadata file and your sign-in) | Extended cut |
 | Azure MCP Server inside OpenShell | Not started (stretch) | Extended cut |

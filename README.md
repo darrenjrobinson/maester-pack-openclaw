@@ -2,7 +2,7 @@
 
 Two [Maester Packs](https://maester.dev/docs/packs) for [OpenClaw](https://openclaw.ai), plus the OpenClaw skill and automation that run them inside [NVIDIA OpenShell](https://docs.nvidia.com/openshell) sandboxes.
 
-Status: work in progress for the DEV OpenClaw Challenge: Round 2 (16 to 23 Dec 2026).
+Built for the DEV OpenClaw Challenge: Round 2 (December 2026).
 
 ## What it is
 
@@ -58,28 +58,48 @@ The OpenClaw side runs both packs in OpenShell sandboxes:
 - `OCCFG`: zero network
 - `OCMCP`: read-only Microsoft Graph and Azure Resource Manager
 
-The orchestration lives in:
-- `openclaw/skills/maester-run/`
-- `openclaw/scripts/`
-- `openclaw/policies/`
+The orchestration lives in `openclaw/skills/maester-run/`, `openclaw/scripts/` and `openclaw/policies/`.
 
-## Weekly automation
+**Steps** (Linux, Docker, no root):
 
-A weekly OpenClaw automation job runs both packs against the live redacted config and the demo identities, compares the results with the prior run, and reports only changes.
+1. **OpenShell.** Install OpenShell v0.1.12 with the Docker driver and run its gateway as a user service: `docs/openshell-setup.md` records exactly what worked.
+2. **Images.**
+   ```bash
+   docker build -t maester-pack-sandbox:0.2.0 -f openclaw/sandbox/Dockerfile openclaw/sandbox
+   docker build -t maester-pack-lokka:2.2.0 -f openclaw/sandbox/Dockerfile.lokka openclaw/sandbox   # only for Lokka
+   ```
+3. **A read-only app registration** in your tenant with certificate authentication, read-only Graph application permissions and Reader on the subscription (see `packs/mcp/README.md`).
+4. **A private env file**, `~/.openclaw/secrets/maester-pack/tenant.env` (mode 600, outside the repo), with these keys:
+   - scanner: `MAESTER_TENANT_ID`, `MAESTER_CLIENT_ID`, `MAESTER_CERT_PEM`, `MAESTER_KEY_PEM`, `MAESTER_PFX_PATH`, `MAESTER_PFX_PASSWORD`, `MAESTER_AZURE_SUBSCRIPTION_ID`
+   - identities to audit (application IDs): `MAESTER_LOKKA_APP_ID`, `MAESTER_AZUREMCP_APP_ID`, `MAESTER_MSMCP_APP_ID`, `MAESTER_DEMOMCP_APP_ID`, and for the demo's bad examples `MAESTER_BADAPP_APP_ID`, `MAESTER_WEAKMCP_APP_ID`
+   - Lokka (optional): `LOKKA_CERT_PEM`
+5. **Run.**
+   ```bash
+   python3 -I openclaw/skills/maester-run/scripts/maester_run.py --pack occfg --config mixed        # no tenant needed
+   python3 -I openclaw/skills/maester-run/scripts/maester_run.py --pack ocmcp --identities good
+   python3 -I openclaw/skills/maester-run/scripts/maester_run.py --pack hostile                      # the containment proof
+   ```
+   Add `--interactive` for Maester's live console. Each run gets a fresh sandbox, is compared with the last run of the same pack and settings, and is stored under `~/.local/share/marvin/maester-runs/`.
+6. **OpenClaw.** Register the MCP tool and the pack agent as in `docs/pack-agent-setup.md`.
 
-That matters because the challenge judges want OpenClaw doing real runtime work, not merely having helped write the code.
+## Scheduled runs
+
+Two OpenClaw automations make the confined pack agent run both packs every morning: one on the synthetic config (publishable records), one on the live redacted config (private). The agent compares each run with the previous run of the same kind and messages only what changed, for example "Fixed since …: MP.OCCFG.1002, 1004, 1006, 1013, 1014", or one line when nothing changed. Run records: `evidence/day4/06-*`. Setup: `docs/pack-agent-setup.md`.
+
 
 ## Safety model
 
 Maester runs pack code in your own session, without a sandbox. This repo adds the missing boundary:
 - the config pack runs with **no network at all**
 - the MCP pack can reach only **read-only** Graph and ARM endpoints
-- a hostile fixture under `openclaw/fixtures/hostile-pack/` proves the same runner path is blocked from both exfiltrating data and mutating Graph
+- **each pack's policy is generated from its own manifest.** Maester packs declare what they reach (`Uses`); `openclaw/scripts/policy-from-pack.py` turns that declaration into the OpenShell policy for every run (GET-only to the declared hosts, sign-in to this tenant only, nothing else), and the prover confirms the generated policies stay within the operator's boundaries (`evidence/day4/07-*`)
+- **a hostile fixture proves it, from OpenShell's own log.** `openclaw/fixtures/hostile-pack/` runs under the same policy as the real audit and tries to exfiltrate data, patch Graph and get a token from another authority. The runner counts the denials in the sandbox's own security log, not the fixture's output, and fails if any attempt was not denied (`openclaw/tests/hostile-proof-checks.sh`, `evidence/day4/03-*`)
+- **it catches more than the hostile pack.** Every run reports what OpenShell refused: inside the zero-network sandbox that includes Maester's own update checks (PowerShell Gallery, mcr.microsoft.com) and Azure PowerShell's telemetry
 - the sign-in endpoint is **bound to one tenant**: policies carry a `__TENANT_ID__` placeholder that `openclaw/scripts/render-policy.py` fills in at run time, so a token request for any other tenant, `/common` or `/organizations` is `policy_denied`
 - secrets reach the sandbox with `--env-from` only, so the certificate password and IDs never appear in any process's arguments
 - every policy sets Landlock to `hard_requirement`: the sandbox will not start without it
 
-**Known limit.** The read-only app's certificate and its password are uploaded into the sandbox for the duration of a run, so code inside the sandbox, including a malicious pack, can read them. OpenShell's credential providers inject static secrets such as API keys; they cannot perform an Entra certificate sign-in for the code inside. The containment is therefore that the credential **cannot leave or be used elsewhere**: egress is GET-only to Graph and ARM plus a token request for this one tenant, the app holds only read permissions, and the sandbox is deleted after each run.
+**Known limit.** The read-only app's certificate and its password are uploaded into the sandbox for the duration of a run, so code inside the sandbox, including a malicious pack, can read them. OpenShell's credential providers inject static secrets such as API keys; they cannot perform an Entra certificate sign-in for the code inside. The credential is therefore **contained, not sealed**: it can only be used for read-only Graph and Azure calls and a token request to this one tenant, and the app itself holds only read permissions. That does not make the sandbox airtight. Graph and Azure stay reachable, so a pack that brings its own token for another tenant could still carry data out inside GET URLs to Graph (visible in that tenant's Graph activity logs). Graph `$batch` is deliberately not allowed, because a batch POST can carry write sub-requests the proxy cannot inspect; Maester does not need it. The sandbox is deleted after each run.
 
 On the Anthropic CLI runtime, the pack agent itself is **not** inside OpenShell. It is confined by a narrow tool allow-list and workspace-only file access, and every privileged action happens in OpenShell sandboxes that the audit tool creates.
 

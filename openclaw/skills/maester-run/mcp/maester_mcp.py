@@ -10,7 +10,7 @@ TOOLS = [
     {"name": "run_audit",
      "description": "Audit OpenClaw's configuration (pack OCCFG, run in a zero-network sandbox) and the Entra and Azure identities behind its MCP servers (pack OCMCP, run in a read-only Graph and ARM sandbox). Returns pass and fail counts, the failed tests with reasons, the latest diff against the prior run, and the path of the HTML report. Takes about 40 seconds for both packs. Read-only: it changes nothing.",
      "inputSchema": {"type": "object", "properties": {
-         "pack": {"type": "string", "enum": ["both", "occfg", "ocmcp", "hostile"], "default": "both", "description": "Which pack to run."},
+         "pack": {"type": "string", "enum": ["both", "occfg", "ocmcp", "hostile"], "default": "both", "description": "Which pack to run. hostile runs a deliberately hostile script under the OCMCP sandbox policy and proves each attempt was denied by OpenShell."},
          "config": {"type": "string", "enum": ["mixed", "good", "weak", "live"], "default": "mixed", "description": "OpenClaw configuration to audit: three synthetic examples, or live for the real configuration (redacted before the sandbox sees it)."},
          "identities": {"type": "string", "enum": ["demo", "good"], "default": "demo", "description": "MCP identities to audit: demo includes the seeded bad examples; good only the clean ones."}},
          "additionalProperties": False}},

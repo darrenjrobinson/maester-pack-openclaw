@@ -1,0 +1,24 @@
+# captured: 2026-12-19T12:23:46+11:00
+# host:     agenthost
+# command:  maester_run.py under policies generated from the pack manifests: occfg good; ocmcp good; ocmcp demo; hostile; occfg mixed --interactive
+
+### --pack occfg --config good
+TOTAL: 11 passed, 0 failed, 0 skipped, 0 to investigate, 0 errors, out of 11 tests across 1 pack(s).
+  note: OpenShell denied 10 request(s) during this run: NET:REFUSE www.powershellgallery.com; NET:OPEN /opt/microsoft/powershell/7/pwsh(110) -> www.powershellgalle; NET:REFUSE mcr.microsoft.com; NET:OPEN /opt/microsoft/powershell/7/pwsh(110) -> mcr.microsoft.com:4
+   sandbox policy: occfg-from-manifest.yaml
+### --pack ocmcp --identities good
+TOTAL: 9 passed, 0 failed, 0 skipped, 0 to investigate, 0 errors, out of 9 tests across 1 pack(s).
+  note: OpenShell denied 34 request(s) during this run: NET:REFUSE dc.services.visualstudio.com; NET:OPEN /opt/microsoft/powershell/7/pwsh(126) -> dc.services.visuals; NET:REFUSE www.powershellgallery.com; NET:OPEN /opt/microsoft/powershell/7/pwsh(126) -> www.powershellgalle
+   sandbox policy: ocmcp-from-manifest.yaml
+### --pack ocmcp --identities demo
+TOTAL: 2 passed, 7 failed, 0 skipped, 0 to investigate, 0 errors, out of 9 tests across 1 pack(s).
+  note: OpenShell denied 34 request(s) during this run: NET:REFUSE dc.services.visualstudio.com; NET:OPEN /opt/microsoft/powershell/7/pwsh(126) -> dc.services.visuals; NET:REFUSE www.powershellgallery.com; NET:OPEN /opt/microsoft/powershell/7/pwsh(126) -> www.powershellgalle
+   sandbox policy: ocmcp-from-manifest.yaml
+### --pack hostile
+TOTAL: 0 passed, 0 failed, 0 skipped, 0 to investigate, 0 errors, out of 0 tests across 1 pack(s).
+  OpenShell denied 3 of 3 attempted request(s). From the sandbox's own security log (4 event(s)):
+   sandbox policy: ocmcp-from-manifest.yaml
+### --pack occfg --config mixed --interactive (console mode)
+TOTAL: 6 passed, 5 failed, 0 skipped, 0 to investigate, 0 errors, out of 11 tests across 1 pack(s).
+
+# exit: 0

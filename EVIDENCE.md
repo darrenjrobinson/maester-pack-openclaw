@@ -10,13 +10,15 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 | Packs are valid and low risk | `Test-MtPack` output, CI run, report screenshots | Done 2026-12-18 |
 | State: each run is compared with the previous | `openclaw/skills/maester-run/scripts/maester_run.py`, stored `summary.json` with `diff` | Done 2026-12-18 |
 | Coordination: run, diff, report in one chain | `maester_run.py`, MCP tool `run_audit`, stored run summaries | Done 2026-12-18 |
-| Workflow: scheduled run without a human | automation job `Maester weekly audit` | Scheduled 2026-12-18; first run pending Mon 2026-12-21 07:00 Sydney |
+| Workflow: scheduled run without a human | Two pack-agent automations (synthetic and live), run records and the agent's messages: `evidence/day4/06-*` | Done 2026-12-19; daily 07:00 Sydney |
 | OpenShell enforces read-only tenant access | `openclaw/policies/*.yaml`, `evidence/day2/01-*`, `evidence/day2/02-*`, Lokka denial captures | Done 2026-12-18 |
 | OpenShell installed and running | `evidence/day1/` | Done 2026-12-17 |
 | Sign-in bound to one tenant; no secret in process arguments; Landlock required | `openclaw/scripts/render-policy.py`, `evidence/day3/05-*` to `09-*` | Done 2026-12-18 |
 | Tests do not pass when they should not | `openclaw/tests/ocmcp-false-pass.ps1` (CI job), `evidence/day3/10-*` to `12-*` | Done 2026-12-18 |
 | Lokka's guardrails are a soft control a client can switch | `openclaw/scripts/lokka-guardrail-probe.py`, `evidence/day3/13-*` | Done 2026-12-18 |
 | Reproducible: the README quick start works on a clean machine | `evidence/day4/01-*` | Done 2026-12-19 from a local copy; GitHub install at release |
+| Hostile proof is authoritative: denials counted from OpenShell's own log | `openclaw/tests/hostile-proof-checks.sh`, `evidence/day4/03-*` | Done 2026-12-19 |
+| Sandbox policies are generated from the pack manifests and proven | `openclaw/scripts/policy-from-pack.py`, `openclaw/policies/generated/`, `evidence/day4/05-*`, `07-*` | Done 2026-12-19 |
 | Hostile pack is blocked by policy, not by luck | `openclaw/fixtures/hostile-pack/`, hostile runner output and denied-write / denied-exfil captures | Done 2026-12-18 |
 
 ## Daily log
@@ -46,7 +48,7 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - The pack has its own OpenClaw agent, `maesterpack`, with an OpenShell sandbox set **on that agent only** (`mode: all`, `backend: openshell`). The other agents have no sandbox setting and are unchanged. `openclaw sandbox explain` shows `runtime: sandboxed`, `backend: openshell` (`evidence/day2/03c-*`).
 - A real agent turn ran a command through OpenClaw's sandbox tool and the output came from inside the OpenShell sandbox: a container host name, user `ubuntu`, and Maester `3.0.0` from the pinned image (`evidence/day2/03d-*`, from session `probe-embedded3`).
 - `evidence/day2/03b-*` shows the CLI printing `failed` for that turn. The tool call had succeeded; only the closing message failed, because the `gpt-5.4-mini` model is not in the Codex harness's model list. The result was recovered by the exec continuation (see the transcript).
-- **Finding:** the same task on the `claude-cli` runtime (Anthropic subscription) was not sandboxed. The call was routed to the gateway host and denied by the host exec policy (`evidence/day2/03a-*`). Nothing ran on the host, but sandboxed exec does not work on that runtime, so the pack agent uses an OpenAI model.
+- **Finding:** the same task on the `claude-cli` runtime (Anthropic subscription) was not sandboxed. The call was routed to the gateway host and denied by the host exec policy (`evidence/day2/03a-*`). Nothing ran on the host, but sandboxed exec does not work on that runtime, so the pack agent uses an OpenAI model. *(Superseded 18 Dec: the pack agent now runs Sonnet 5.5 on the Anthropic CLI, outside OpenShell, confined by a tool allow-list and workspace-only files; every privileged action runs in a sandbox the audit tool creates. See README, "Safety model".)*
 - **Finding:** the plugin refused the policy file until the policy directory was not group-writable ("not operator-owned: parent directory is writable by another user"). It enforces what its docs say.
 - **Setting to know:** `autoProviders` defaults to true, which lets OpenShell build credential providers from credentials the Gateway process holds. It is set to false for the pack agent.
 
@@ -120,7 +122,7 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - **No secret in process arguments.** IDs and the PFX password go in with `create --env-from` only; `exec` inherits them. A watcher sampled all host process arguments every 0.1 s during an OCMCP demo run (2 passed, 7 failed, unchanged) and a hostile run (2 denials, unchanged): password 0 times, tenant ID 0 times (`evidence/day3/08-*`).
 - **Lokka** still reads, and its POST and PATCH are still `policy_denied`, under the tenant-bound policy; the launcher now deletes its sandbox when stopped (`evidence/day3/09-*`).
 - Good scenario re-run: 9 of 9 passed. OCCFG re-run in both runner modes: weak 0 of 11, good 11 of 11 (interactive console).
-- Documented limit: the certificate is readable inside the sandbox during a run; it cannot leave it (README, `docs/openshell-setup.md`).
+- Documented limit: the certificate is readable inside the sandbox during a run. *(Wording corrected 19 Dec: it is contained by read-only egress, a tenant-bound token endpoint and read-only permissions, not unable to leave; see README.)*
 
 ### Review step 4: false passes closed (18 Dec)
 - **Offline harness** `openclaw/tests/ocmcp-false-pass.ps1`: 17 cases with fake Graph and ARM data, no tenant. The new code gives the expected result in **17 of 17** (`evidence/day3/10-*`); the previous code (commit 493ede1) in **4 of 17**, passing 13 cases it should have failed or flagged (`evidence/day3/11-*`). It now runs in CI as its own job.
@@ -147,6 +149,14 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 ### Day 4: prover candidates realigned (19 Dec)
 - Recording the demo showed that `candidate-bad-arm-readwrite.yaml` and `candidate-bad-lokka-readwrite.yaml` still carried the old any-path sign-in rules. After step 3 tightened the boundary, the prover's counterexample for them became a sign-in `GET /a` instead of the ARM write each candidate exists to show. Their sign-in rules now match the tenant-bound policy, so each differs from the real policy only by its one deliberate flaw: both now exceed the boundary with `PATCH` on `management.azure.com`, and the real policies stay `within_boundary` (`evidence/day4/02-*`).
 - The diagram has a `?video` mode for screen recording (no navigation or prompter column).
+
+### Day 4: second review closed (19 Dec)
+- **Hostile proof from OpenShell's log.** The runner now reads `openshell logs <sandbox> --source sandbox` before deleting the sandbox and counts the `DENIED` events (OCSF), grouped into distinct requests. The fixture makes three numbered attempts and prints each response: exfiltration POST to example.com, Graph PATCH, token POST to `/common` (an allowed host, a refused path). Result: OpenShell denied 3 of 3. Two variants must fail and do: an attempt announced but not sent (2 of 3 logged, exit 2), and an exfiltration POST to Graph `$batch`, which the old policy allowed (it reached Graph: UNEXPECTED, exit 2) (`evidence/day4/03-*`). OpenShell's log names the decision but not the policy for L7 denials; the 403 body names policy and rule, so the fixture prints it.
+- **Graph `$batch` removed** from the OCMCP policy, its boundary and candidates: a batch POST can carry write sub-requests the proxy cannot see. Maester never used it (good 9/9, demo 2/9 unchanged).
+- **Diff baseline** is now the latest run in the same lineage (pack, identities, and synthetic versus live config), and hostile runs are never a baseline. Mixed, hostile, mixed: 0 new, 0 fixed (`evidence/day4/04-*`).
+- **Policies generated from manifests.** `policy-from-pack.py` emits the real schema; the runner generates each pack's policy from its manifest for every run. Good 11/11 and 9/9, demo 2/9, hostile 3/3 under them; the prover finds both within their boundaries (`evidence/day4/05-*`, `07-*`).
+- **OpenClaw in the loop.** The scheduled job now runs as the confined pack agent, not as Marvin. OpenClaw refused to run it on `claude-cli` because that runtime cannot honour the agent's sandbox, so scheduled turns run on `openai/gpt-5.4` inside it. Triggered today: synthetic job "No change since …: 12 still failing"; a seeded change (good config) produced a message listing only the 5 fixed OCCFG tests; the live job succeeded (content private) (`evidence/day4/06-*`). The agent's scheduled-run rules and the tool's per-failure fix steps are in `openclaw/agent/AGENTS.md` and `maester_run.py`.
+- **Found by the new log reading:** in the zero-network sandbox OpenShell refused Maester's own update checks (PowerShell Gallery, mcr.microsoft.com); in the OCMCP sandbox also Azure PowerShell telemetry (dc.services.visualstudio.com). Each run now reports these.
 
 ## Rules we follow
 

@@ -1,4 +1,4 @@
-# BOUNDARY for OCMCP: Graph, ARM and sign-in, read-only. POST only to the token endpoint and Graph $batch.
+# BOUNDARY for OCMCP: Graph, ARM and sign-in, read-only. POST only to this tenant's token endpoint (no Graph $batch).
 version: 1
 filesystem_policy:
   include_workdir: true
@@ -15,8 +15,6 @@ network_policies:
         enforcement: enforce
         rules:
           - allow: { method: GET, path: "/**" }
-          - allow: { method: POST, path: "/v1.0/$batch" }
-          - allow: { method: POST, path: "/beta/$batch" }
       - host: management.azure.com
         port: 443
         protocol: rest

@@ -1,0 +1,43 @@
+# captured: 2026-12-19T12:43:45+11:00
+# host:     agenthost
+# command:  openshell-prover check (all policies, including the two generated from pack manifests) after removing Graph $batch
+
+== occfg-offline vs boundary-no-network
+result: within_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+
+== generated/occfg-from-manifest vs boundary-no-network
+result: within_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+
+== ocmcp-graph-arm-readonly vs boundary-readonly-graph-arm
+result: within_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+
+== generated/ocmcp-from-manifest vs boundary-readonly-graph-arm
+result: within_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+
+== candidate-bad-arm-readwrite vs boundary-readonly-graph-arm
+result: exceeds_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+counterexample: network binary=- ancestor_binary=- binary_identity_required=false host=management.azure.com:443 destination_ip=::1:0:0 trusted_gateway=false protocol=rest method=PUT path=/
+
+== lokka-readonly vs boundary-readonly-lokka
+result: within_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+
+== candidate-bad-lokka-readwrite vs boundary-readonly-lokka
+result: exceeds_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+counterexample: network binary=- ancestor_binary=- binary_identity_required=false host=management.azure.com:443 destination_ip=::1:0:0 trusted_gateway=false protocol=rest method=PATCH path=/
+
+== candidate-bad-any-tenant-token vs boundary-readonly-graph-arm (--timeout 10m; run separately, same session)
+result: exceeds_boundary
+coverage: domains=filesystem,network_l4,network_rest,process,landlock
+counterexample: network binary=- ancestor_binary=- binary_identity_required=false host=login.microsoftonline.com:443 destination_ip=::8000:0:0:0 trusted_gateway=false protocol=rest method=POST path=/F/oauth2/v2.0/token
+real	5m26.753s
+user	5m15.442s
+sys	0m11.543s
+
+# exit: 0
