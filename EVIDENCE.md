@@ -178,6 +178,7 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - Naming follows Microsoft: "Microsoft MCP Server for IT Admins (formerly for Enterprise)"; "for Enterprise" remains only in the legacy-endpoint tests 1010 and 1014 and earlier captures.
 - The CIMD statement was re-checked against Microsoft Learn (20 Dec): the server now accepts CIMD or a pre-registered client ID. We use the pre-registered route through mcporter; a CIMD route through OpenClaw is untested.
 - `evidence/day4/08-*` has an addendum saying which tool list governs the agent.
+- The demo tenant's display name ("EntraPulse") appears in `evidence/day2/05-*` and `06-*`. That is intentional and approved by the repo owner (20 Dec): the tenant is his own demo tenant, named after his own project. No tenant, app or subscription IDs appear anywhere.
 - README states that the mcporter token cache holds an administrator's refresh token on the Gateway host, and how to revoke it; the token cache is on the after-recording cleanup list.
 
 ## Rules we follow
