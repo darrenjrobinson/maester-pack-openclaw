@@ -17,7 +17,7 @@ function Get-OcPermissionClass {
     param([string] $Name)
     if (-not $Name -or $Name.StartsWith('(')) { return 'Unknown' }                       # an ID that could not be resolved
     if ($Name -match (Get-OcWritePattern) -or (Get-OcWriteNames) -contains $Name) { return 'Write' }
-    # MCP.Server.Access is a Microsoft Graph scope that only lets a client reach the Microsoft MCP Server for Enterprise / IT Admins;
+    # MCP.Server.Access is a Microsoft Graph scope that only lets a client reach the Microsoft MCP Server for IT Admins (formerly for Enterprise);
     # what that server can then do is bounded by the client's other delegated scopes, which are classified on their own.
     if (('openid', 'profile', 'email', 'offline_access', 'MCP.Server.Access') -contains $Name) { return 'Read' }
     if ($Name -match '\.Read(Basic)?(\.|$)') { return 'Read' }

@@ -48,11 +48,11 @@ openclaw automations runs <job-id>     # the run record: status, model, duration
 
 The agent's scheduled-run rules are in `openclaw/agent/AGENTS.md`: run with the given parameters, report only new failures (with the fix steps the tool returns from each test's guidance) and fixed tests, and reply in one line when nothing changed.
 
-## Microsoft MCP Server for Enterprise (IT Admins) in the pack agent
+## Microsoft MCP Server for IT Admins (formerly for Enterprise) in the pack agent
 
 Microsoft's hosted server (`https://mcp.svc.cloud.microsoft/admin`) acts as the signed-in administrator. It runs at Microsoft, so it cannot be put in a sandbox; the controls are the client app, the tool filter and the user's roles.
 
-**Why not OpenClaw's own MCP OAuth.** The server accepts a pre-registered client only. Its protected-resource metadata names `login.microsoftonline.com/organizations/v2.0` as the authorization server and Microsoft lists it as "CIMD not supported yet", so a client-ID metadata document cannot work, and OpenClaw's MCP OAuth has no field for a pre-registered client ID. mcporter has one, so it signs in and OpenClaw talks to it as a local stdio MCP server.
+**Why mcporter.** Microsoft documents two ways in: a client that supports a Client ID Metadata Document (CIMD), or a pre-registered client ID ("works with any MCP client that supports OAuth with CIMD or a preregistered client ID", Microsoft Learn, *Get started with Microsoft MCP Server for IT Admins*, checked 20 Dec 2026). We used the pre-registered public client, the route Microsoft documents for clients without CIMD. OpenClaw's MCP OAuth has a client-metadata URL option but no field for a pre-registered client ID, so mcporter signs in and OpenClaw talks to it as a local stdio MCP server. A CIMD route through OpenClaw's `--oauth-client-metadata-url` may now be possible; it is untested here.
 
 ```bash
 # 1. Private mcporter config (outside the repo; mode 600). <client-app-id> is your public client app
@@ -81,7 +81,7 @@ openclaw config set agents.entries.<other>.tools.deny '["lokka__*","maester__*",
 
 Proof: the pack agent lists exactly the three read tools and answers a user count with a read-only `GET /v1.0/users/$count` (`evidence/day5/01-*`). The token cache holds a refresh token, so the sign-in renews itself.
 
-**Gotchas.** mcporter keeps a per-user daemon for keep-alive servers. If that daemon is first started from a shell that has `HTTP(S)_PROXY` set, the bridge inherits the proxy and fails with `Proxy response (407)`; stop it (`mcporter daemon stop`) and let the Gateway start it. OCCFG 1014 (supported endpoint) skips this server, because its URL now lives in the mcporter config behind the bridge rather than in OpenClaw's; 1013 (write tools filtered) passes.
+**Gotchas.** mcporter keeps a per-user daemon for keep-alive servers. If that daemon is first started from a shell that has `HTTP(S)_PROXY` set, the bridge inherits the proxy and fails with `Proxy response (407)`; stop it (`mcporter daemon stop`) and let the Gateway start it. The config pack sees through the bridge: `maester-collect.py` records each bridged server's name and URL (never its client ID or tokens), OCCFG 1013 checks the bridge's tool filter (tool names with and without the `<server>__` prefix), and OCCFG 1014 checks the bridged URL; if a snapshot does not record it, 1014 returns Investigate. The optional setting `OpenClaw.MicrosoftMcpBridges` names bridged servers for snapshots without URLs.
 
 ## Why the agent is confined this way
 

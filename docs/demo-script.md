@@ -20,7 +20,7 @@
 
 **Why the sandbox is the point.** Everything runs inside **NVIDIA OpenShell**. The config pack runs with **no network at all**. The MCP pack and Lokka can only **read** Graph and Azure, and can only sign in to **this tenant**. Lokka's own guardrails can be switched off by any client, so it runs behind a **GET-only policy** that refuses writes before they leave the sandbox. A hostile fixture using the same runner path is also blocked. The **Policy Prover** shows the policies are safe instead of just claiming it.
 
-**One line for the end of the video.** *Maester tells you what is wrong. OpenClaw runs it every morning, for every tenant you look after. OpenShell keeps it read-only. Your boss will think you're brilliant.*
+**One line for the end of the video.** *Maester tells you what is wrong. OpenClaw runs it every morning, and could do it for every tenant you look after. OpenShell keeps it read-only. Your boss will think you're brilliant.*
 
 ## 2. Problem statement (video intro and DEV post)
 
@@ -77,7 +77,7 @@ Seven scenes, one point each. Every scene opens on a large chapter title (about 
 
 ## 5. Why NVIDIA OpenShell is the key
 
-The strongest proof now comes first: the hostile fixture runs through the same runner path as the real audit and is blocked from both exfiltrating data and mutating Graph.
+The strongest proof now comes first: the hostile fixture runs through the same runner path as the real audit and OpenShell's own log shows all three of its attempts denied: exfiltrating data, patching Graph and getting a token from another authority.
 
 This is the argument for the North Pole Security award, in the order a judge will want it.
 
@@ -90,7 +90,7 @@ This is the argument for the North Pole Security award, in the order a judge wil
 
 **Be honest about the limits, on camera or in the post:**
 
-- **Microsoft's MCP Server for IT Admins is hosted, so it cannot run in a sandbox.** For that server the controls are the client app registration, the tool filter and the signed-in user's roles, and the packs check all three. Say this plainly: OpenShell is the boundary for the servers that run on your machine.
+- **Microsoft's MCP Server for IT Admins is hosted, so it cannot run in a sandbox.** For that server the controls are the client app registration, the tool filter and the signed-in user's roles. The packs check the first two: OCMCP 1001 and 1002 audit the client app, and OCCFG 1013 checks the tool filter, including behind the mcporter bridge. The signed-in user's roles are not checked. Say this plainly: OpenShell is the boundary for the servers that run on your machine.
 - A read-only method filter is not a guarantee that a `GET` has no side effect, and a Graph `$batch` request can carry sub-requests the proxy cannot see, so `$batch` is not allowed at all (Maester never needed it). The app's read-only permissions are the second layer.
 - On the Anthropic CLI runtime the agent process is **not itself inside OpenShell**: exec is not routed into one, it could read host files before the confinement was added, and its skills were advertised at sandbox paths it cannot open. The pack agent is therefore confined by an allow-list of two tool families and workspace-only file access, and every privileged action happens in an OpenShell sandbox the tool creates. Say this plainly.
 - Tests can be wrong too. Two false passes were caught by running the bad examples (one passed an identity with Contributor), and an offline harness of 17 fake-tenant cases found 13 more in the old code: inherited Azure roles, custom roles, permissions on resources other than Graph. All are fixed and the harness runs in CI. Say so: it shows why good-versus-bad examples matter.
@@ -131,7 +131,7 @@ Recorded headless on agenthost (`projects/demo-video/`: `rec.py` records a real 
 1. **No identifiers on screen.** The runners print names only. Lokka's raw tool output prints the tenant and app IDs, so show the summary line, not the raw JSON. The hostile fixture is safe to show because its denial lines contain no IDs. Check the first frame of every take.
 2. **Use the synthetic snapshot** for the config pack, not your real configuration, which has real findings.
 3. **Do not show secrets.** The bad example app has a live client secret and `Mail.ReadWrite`. Show the test result, not the portal's secret page.
-4. **After recording,** delete `openclaw-agent` and its secret, and the weak resource app.
+4. **After recording,** delete `openclaw-agent` and its secret, the weak resource app, and the mcporter token cache for the Microsoft MCP Server for IT Admins (`mcporter auth msadmin --reset`, then revoke the administrator's sessions in Entra) if the pack agent no longer needs it.
 5. **Redact the agent session** before uploading it to DEV, because tool results include tenant and app IDs.
 6. **Repo order:** secret scan, make the repo public, then publish the immutable release.
 7. **The diagram is safe to show:** it contains no IDs, tenant names or secrets.

@@ -123,8 +123,34 @@
         "docs": {
           "url": "https://learn.microsoft.com/api/mcp",
           "transport": "streamable-http"
+        },
+        "msadmin-bridge": {
+          "command": "/usr/local/bin/mcporter",
+          "args": [
+            "--config",
+            "/home/agent/.config/mcporter-msadmin.json",
+            "serve",
+            "--servers",
+            "msadmin",
+            "--stdio"
+          ],
+          "toolFilter": {
+            "include": [
+              "msadmin__microsoft_graph_suggest_queries",
+              "msadmin__microsoft_graph_get",
+              "msadmin__microsoft_graph_list_properties"
+            ]
+          }
         }
       }
     }
+  },
+  "mcpBridges": {
+    "msadmin-bridge": [
+      {
+        "name": "msadmin",
+        "url": "https://mcp.svc.cloud.microsoft/admin"
+      }
+    ]
   }
 }

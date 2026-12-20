@@ -33,6 +33,9 @@ jobs:
         run: |
           Install-Module Maester -RequiredVersion 3.0.0 -Scope CurrentUser -Force
           ./openclaw/tests/ocmcp-false-pass.ps1
+      - name: OCCFG sees the Microsoft MCP Server behind an mcporter bridge
+        shell: pwsh
+        run: ./openclaw/tests/occfg-bridge-checks.ps1
 
   generated-policies:
     # The sandbox policies are generated from each pack's manifest (Uses). Fail if a manifest changed without regenerating.

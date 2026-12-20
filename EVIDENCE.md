@@ -19,7 +19,9 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 | Reproducible: the README quick start works on a clean machine | `evidence/day4/01-*`, `evidence/day5/02-*` | Done: local copy 2026-12-19; GitHub install from the immutable v0.1.0 release 2026-12-20 |
 | Hostile proof is authoritative: denials counted from OpenShell's own log | `openclaw/tests/hostile-proof-checks.sh`, `evidence/day4/03-*` | Done 2026-12-19 |
 | Sandbox policies are generated from the pack manifests and proven | `openclaw/scripts/policy-from-pack.py`, `openclaw/policies/generated/`, `evidence/day4/05-*`, `07-*` | Done 2026-12-19 |
-| Microsoft MCP Server for Enterprise in the pack agent, read tools only | `docs/pack-agent-setup.md`, `evidence/day5/01-*` | Done 2026-12-20 |
+| Microsoft MCP Server for IT Admins (formerly for Enterprise) in the pack agent, read tools only | `docs/pack-agent-setup.md`, `evidence/day5/01-*` | Done 2026-12-20 |
+| The config pack checks the bridged Microsoft MCP Server (1013 filter, 1014 endpoint) | `openclaw/tests/occfg-bridge-checks.ps1`, `evidence/day5/04-*` | Done 2026-12-20 |
+| OCMCP audits the bridge's client app (1001, 1002) | `evidence/day5/03-*` | Done 2026-12-20 |
 | Hostile pack is blocked by policy, not by luck | `openclaw/fixtures/hostile-pack/`, hostile runner output and denied-write / denied-exfil captures | Done 2026-12-18 |
 
 ## Daily log
@@ -129,7 +131,7 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - **Offline harness** `openclaw/tests/ocmcp-false-pass.ps1`: 17 cases with fake Graph and ARM data, no tenant. The new code gives the expected result in **17 of 17** (`evidence/day3/10-*`); the previous code (commit 493ede1) in **4 of 17**, passing 13 cases it should have failed or flagged (`evidence/day3/11-*`). It now runs in CI as its own job.
 - **1005:** reads assignments at, above (management group, root) and below the subscription, follows transitive group membership, and judges each role by its definition (any non-read action or data action means it can write), so custom roles count. Write at subscription scope or above fails; write only below it, or an unreadable role definition or group list, gives Investigate.
 - **1008 and 1002:** permissions are resolved on every resource, not only Microsoft Graph (application roles on other resources used to be dropped silently). Read-only is an allow-list; recognised writes now include `Directory.AccessAsUser.All`, `User.Invite.All`, `User.EnableDisableAccount.All`, `user_impersonation` and `full_access_as_app`; anything unclassifiable gives Investigate, never a pass.
-- **Found on the way:** `MCP.Server.Access`, the gate scope of the Microsoft MCP Server for Enterprise / IT Admins, is a delegated scope on Microsoft Graph's own service principal. It is on the read allow-list; the client's other scopes bound what the server can do.
+- **Found on the way:** `MCP.Server.Access`, the gate scope of the Microsoft MCP Server for IT Admins (formerly for Enterprise), is a delegated scope on Microsoft Graph's own service principal. It is on the read allow-list; the client's other scopes bound what the server can do.
 - **Live, in the sandbox:** good 9 of 9; demo 2 passed, 7 failed, unchanged, in both runner modes (`evidence/day3/12-*`). `Test-MtPack`: valid, Risk Low.
 
 ### Review step 5: Lokka guardrail claim verified (18 Dec)
@@ -159,7 +161,7 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - **OpenClaw in the loop.** The scheduled job now runs as the confined pack agent, not as Marvin. OpenClaw refused to run it on `claude-cli` because that runtime cannot honour the agent's sandbox, so scheduled turns use `openai/gpt-5.4`. The scheduled session resolves to `runtime: sandboxed`, `backend: openshell` (`evidence/day4/08-*`); since the agent's only tools are the two audit tools (MCP calls on the Gateway host), the work runs in the per-run sandboxes the tool creates, not in that session sandbox. Triggered today: synthetic job "No change since …: 12 still failing"; a seeded change (good config) produced a message listing only the 5 fixed OCCFG tests; the live job succeeded (content private) (`evidence/day4/06-*`). The agent's scheduled-run rules and the tool's per-failure fix steps are in `openclaw/agent/AGENTS.md` and `maester_run.py`.
 - **Found by the new log reading:** in the zero-network sandbox OpenShell refused Maester's own update checks (PowerShell Gallery, mcr.microsoft.com); in the OCMCP sandbox also Azure PowerShell telemetry (dc.services.visualstudio.com). Each run now reports these.
 
-### Day 5: Sun 20 Dec, Microsoft MCP Server for Enterprise in the pack agent
+### Day 5: Sun 20 Dec, Microsoft MCP Server for IT Admins (formerly for Enterprise) in the pack agent
 - The repo is public; a full-history secret scan found no private values (only built-in role IDs and the pack GUIDs).
 - The planned route (a client-ID metadata document served from the public repo) does not work: the server's metadata names `organizations/v2.0`, and Microsoft lists it as "CIMD not supported yet". OpenClaw's MCP OAuth has no pre-registered client ID field, so mcporter signs in with the existing public client app and OpenClaw talks to `mcporter serve --stdio`.
 - The pack agent sees exactly three read tools; `request_access` and the four write tools are filtered out. It answered a user count with a read-only `GET /v1.0/users/$count` (`evidence/day5/01-*`). Only the pack agent may use the tools; Marvin and Shadowverse deny `msadmin__*`.
@@ -169,6 +171,14 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 ### Day 5: v0.1.0 released (20 Dec)
 - Release immutability enabled by the repo owner; `v0.1.0` published at 991ad90 and marked immutable by GitHub, 08:29 Sydney. Maester's 72-hour cooldown ends about 08:29 Wed 23 Dec.
 - Clean-container test of the GitHub install line: without `-IncludeRecent` Maester refuses (cooldown); with it both packs install at Risk LOW and OCCFG runs 6 passed, 5 failed on the release's fixture (`evidence/day5/02-*`).
+
+### Day 5: fourth review closed (20 Dec)
+- **The config pack sees the bridged server.** OCCFG used to recognise the Microsoft MCP Server for IT Admins only by URL, so the stdio mcporter bridge went unchecked and 1013 passed on Lokka alone. Now `maester-collect.py` records each bridged server's name and URL (never client IDs or tokens), 1013 checks the bridge's tool filter with and without the `<server>__` prefix, and 1014 checks the bridged URL or returns Investigate when it is not recorded. `openclaw/tests/occfg-bridge-checks.ps1` (in CI): an unfiltered bridge fails 1013 and is named; the three-tool filter passes; a bridge without a recorded URL gives 1014 Investigate (`evidence/day5/04-*`). Live: 1013 passes and lists `msadmin`, 1014 passes on the bridged URL.
+- **The pack audited the new door the same day.** The bridge signs in with the "Microsoft MCP Client (OpenClaw)" app, which OCMCP already audits. Live after the sign-in: 1001 passed (public client, delegated only, no credentials) and 1002 passed (5 delegated scopes, none can change anything) (`evidence/day5/03-*`).
+- Naming follows Microsoft: "Microsoft MCP Server for IT Admins (formerly for Enterprise)"; "for Enterprise" remains only in the legacy-endpoint tests 1010 and 1014 and earlier captures.
+- The CIMD statement was re-checked against Microsoft Learn (20 Dec): the server now accepts CIMD or a pre-registered client ID. We use the pre-registered route through mcporter; a CIMD route through OpenClaw is untested.
+- `evidence/day4/08-*` has an addendum saying which tool list governs the agent.
+- README states that the mcporter token cache holds an administrator's refresh token on the Gateway host, and how to revoke it; the token cache is on the after-recording cleanup list.
 
 ## Rules we follow
 

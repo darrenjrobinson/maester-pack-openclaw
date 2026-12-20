@@ -47,6 +47,24 @@ def run(cmd):
     try: return subprocess.run(cmd, capture_output=True, text=True, timeout=120)
     except Exception as e: return None
 
+def mcp_bridges(cfg):
+    """For each MCP entry that is an mcporter bridge (`mcporter ... serve`), the servers behind it: name and URL only.
+    The bridge's own config is read on this host; client IDs, secrets and tokens are never copied."""
+    out = {}
+    for name, s in (((cfg.get("mcp") or {}).get("servers")) or {}).items():
+        args = [str(x) for x in (s.get("args") or [])]
+        if "mcporter" not in str(s.get("command", "")) or "serve" not in args:
+            continue
+        conf = args[args.index("--config") + 1] if "--config" in args and args.index("--config") + 1 < len(args) else None
+        names = [x.strip() for x in args[args.index("--servers") + 1].split(",") if x.strip()] if "--servers" in args else []
+        defs = {}
+        if conf:
+            try: defs = json.load(open(os.path.expanduser(conf))).get("mcpServers") or {}
+            except Exception: defs = {}
+        if not names: names = list(defs.keys())
+        out[name] = [{"name": n, "url": str((defs.get(n) or {}).get("baseUrl") or (defs.get(n) or {}).get("url") or "")} for n in names]
+    return out
+
 def main():
     ap = argparse.ArgumentParser()
     state = os.environ.get("OPENCLAW_STATE_DIR", os.path.expanduser("~/.openclaw"))
@@ -68,6 +86,7 @@ def main():
                 snap["securityAudit"] = {"collected": True, "summary": j.get("summary", {}),
                     "findings": [{"checkId": f.get("checkId"), "severity": f.get("severity"), "title": f.get("title")} for f in j.get("findings", [])]}
             except Exception: pass
+    snap["mcpBridges"] = mcp_bridges(cfg)
     snap["redaction"] = counts
     fd = os.open(a.out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w") as f: json.dump(snap, f, indent=2)

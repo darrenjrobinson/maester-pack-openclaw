@@ -1,0 +1,20 @@
+# captured: 2026-12-20T12:58:46+11:00
+# host:     agenthost
+# command:  pwsh openclaw/tests/occfg-bridge-checks.ps1
+
+OK    MP.OCCFG.1013  expected Passed      got Passed       good: bridge with the three-tool filter
+      - `msadmin-bridge` (via an mcporter bridge to `msadmin`): none of the 5 escalation or write tools are exposed.
+OK    MP.OCCFG.1014  expected Passed      got Passed       good: bridge with the three-tool filter
+      - `msadmin-bridge` (bridge to `msadmin`)
+OK    MP.OCCFG.1013  expected Failed      got Failed       weak: bridge with no tool filter
+      - `msadmin-bridge` (via an mcporter bridge to `msadmin`): **exposes** `request_access`, `microsoft_graph_post`, `microsoft_graph_put`, `microsoft_graph_patch`, `microsoft_graph_delete` (no tool filter at all).
+OK    MP.OCCFG.1014  expected Failed      got Failed       weak: bridge with no tool filter
+      - `microsoft-enterprise`
+OK    MP.OCCFG.1013  expected Passed      got Passed       bridge URL not recorded, server named in the setting
+      - `msadmin-bridge` (via an mcporter bridge to `msadmin`): none of the 5 escalation or write tools are exposed.
+OK    MP.OCCFG.1014  expected Investigate got Investigate  bridge URL not recorded, server named in the setting
+      - `msadmin-bridge` (bridge to `msadmin`)
+
+6 of 6 checks as expected.
+
+# exit: 0

@@ -12,16 +12,37 @@ function Test-Occfg1014 {
     [OutputType([bool])]
     param(
         [MaesterParameter(Setting = 'OpenClaw.SnapshotPath')]
-        [string] $SnapshotPath = ''
+        [string] $SnapshotPath = '',
+
+        [MaesterParameter(Setting = 'OpenClaw.MicrosoftMcpBridges')]
+        [string[]] $MicrosoftMcpBridges = @()
     )
     $snap = Get-OcSnapshot -Path $SnapshotPath
-    $servers = @(Get-OcMcpServer $snap.config | Where-Object { $_.Enabled -ne $false -and $_.Url -match 'mcp\.svc\.cloud\.microsoft' })
+    $servers = @(Get-OcMcpServer $snap.config $snap.mcpBridges | Where-Object { $_.Enabled -ne $false -and (Test-OcMicrosoftMcp -Server $_ -Names $MicrosoftMcpBridges) })
     if ($servers.Count -eq 0) {
         Add-MtTestResultDetail -SkippedBecause NotApplicable -Result 'No Microsoft MCP Server is configured.'
         return $null
     }
-    $old = @($servers | Where-Object { $_.Url -match '/enterprise' })
-    if ($old.Count -eq 0) { Add-MtTestResultDetail -Result 'Well done. Every Microsoft MCP Server entry uses the supported endpoint.'; return $true }
-    Add-MtTestResultDetail -Result ("These entries use the deprecated Microsoft MCP Server for Enterprise endpoint:`n`n" + (($old | ForEach-Object { "- ``$($_.Name)``" }) -join "`n"))
-    return $false
+    # Each endpoint: the entry's own URL, or the URL recorded behind an mcporter bridge.
+    $old = @(); $ok = @(); $unknown = @()
+    foreach ($s in $servers) {
+        $urls = @()
+        if ($s.Url) { $urls += [pscustomobject]@{ Label = "``$($s.Name)``"; Url = $s.Url } }
+        foreach ($b in @($s.Bridged)) { $urls += [pscustomobject]@{ Label = "``$($s.Name)`` (bridge to ``$($b.Name)``)"; Url = $b.Url } }
+        foreach ($u in $urls) {
+            if (-not $u.Url) { $unknown += $u.Label }
+            elseif ($u.Url -match '/enterprise') { $old += $u.Label }
+            elseif ($u.Url -match 'mcp\.svc\.cloud\.microsoft') { $ok += $u.Label }
+        }
+    }
+    if ($old.Count) {
+        Add-MtTestResultDetail -Result ("These entries use the deprecated Microsoft MCP Server for Enterprise endpoint:`n`n" + (($old | ForEach-Object { "- $_" }) -join "`n"))
+        return $false
+    }
+    if ($unknown.Count) {
+        Add-MtTestResultDetail -Investigate -Result ("The endpoint is not visible behind an mcporter bridge, so it cannot be checked. Re-collect the snapshot with maester-collect.py, which records bridged URLs, or check the bridge config:`n`n" + (($unknown | ForEach-Object { "- $_" }) -join "`n"))
+        return $null
+    }
+    Add-MtTestResultDetail -Result ("Well done. Every Microsoft MCP Server entry uses the supported endpoint:`n`n" + (($ok | ForEach-Object { "- $_" }) -join "`n"))
+    return $true
 }

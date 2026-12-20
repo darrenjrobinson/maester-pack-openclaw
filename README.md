@@ -82,9 +82,9 @@ The orchestration lives in `openclaw/skills/maester-run/`, `openclaw/scripts/` a
    Add `--interactive` for Maester's live console. Each run gets a fresh sandbox, is compared with the last run of the same pack and settings, and is stored under `~/.local/share/marvin/maester-runs/`.
 6. **OpenClaw.** Register the MCP tool and the pack agent as in `docs/pack-agent-setup.md`.
 
-## Microsoft MCP Server for Enterprise
+## Microsoft MCP Server for IT Admins
 
-The pack agent can also use Microsoft's hosted MCP Server for Enterprise (IT Admins), signed in as an administrator through a pre-registered public client. It sees **read tools only** (`microsoft_graph_get`, `suggest_queries`, `list_properties`); `request_access` and the write tools are filtered out. The server cannot be sandboxed because Microsoft hosts it, so the controls are the client app (checked by OCMCP 1001 and 1002), the tool filter and the user's roles. Setup, including why it goes through mcporter: `docs/pack-agent-setup.md`.
+The pack agent can also use Microsoft's hosted Microsoft MCP Server for IT Admins (formerly for Enterprise), signed in as an administrator through a pre-registered public client. It sees **read tools only** (`microsoft_graph_get`, `suggest_queries`, `list_properties`); `request_access` and the write tools are filtered out. The server cannot be sandboxed because Microsoft hosts it, so the controls are the client app (checked by OCMCP 1001 and 1002), the tool filter and the user's roles. Setup, including why it goes through mcporter: `docs/pack-agent-setup.md`.
 
 ## Scheduled runs
 
@@ -102,6 +102,8 @@ Maester runs pack code in your own session, without a sandbox. This repo adds th
 - the sign-in endpoint is **bound to one tenant**: policies carry a `__TENANT_ID__` placeholder that `openclaw/scripts/render-policy.py` fills in at run time, so a token request for any other tenant, `/common` or `/organizations` is `policy_denied`
 - secrets reach the sandbox with `--env-from` only, so the certificate password and IDs never appear in any process's arguments
 - every policy sets Landlock to `hard_requirement`: the sandbox will not start without it
+
+**An administrator's refresh token on the host.** The Microsoft MCP Server for IT Admins acts as the signed-in administrator. The mcporter bridge keeps that administrator's refresh token in its token cache (`~/.mcporter/credentials.json`, mode 600) on the Gateway host, outside any sandbox. Anyone who can read that file can act as the administrator until the token is revoked. To revoke it: `mcporter auth <server> --reset` (or delete the cache entry), then revoke the user's sessions in Entra (`Revoke-MgUserSignInSession`) or remove the client app's consent.
 
 **Known limit.** The read-only app's certificate and its password are uploaded into the sandbox for the duration of a run, so code inside the sandbox, including a malicious pack, can read them. OpenShell's credential providers inject static secrets such as API keys; they cannot perform an Entra certificate sign-in for the code inside. The credential is therefore **contained, not sealed**: it can only be used for read-only Graph and Azure calls and a token request to this one tenant, and the app itself holds only read permissions. That does not make the sandbox airtight. Graph and Azure stay reachable, so a pack that brings its own token for another tenant could still carry data out inside GET URLs to Graph (visible in that tenant's Graph activity logs). Graph `$batch` is deliberately not allowed, because a batch POST can carry write sub-requests the proxy cannot inspect; Maester does not need it. The sandbox is deleted after each run.
 

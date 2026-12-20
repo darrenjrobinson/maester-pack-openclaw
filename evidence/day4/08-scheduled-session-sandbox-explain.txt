@@ -18,3 +18,11 @@ Sandbox tool policy:
 
 
 # exit: 0
+
+# ---- addendum 2026-12-20 (not part of the original capture) ----
+# Which list governs: the "allow (agent)" list above is OpenClaw's sandbox tool policy, the set of tools the sandbox
+# would permit. The agent's own tool allow-list is applied first and is narrower, so it is what the agent can call:
+#   agents.entries.maesterpack.tools.allow = ["maester__*", "lokka__*", "msadmin__*", "session_status"]
+# Scheduled jobs narrow it further with their own --tools list: maester__run_audit, maester__last_results, session_status.
+# So exec, write, github_publish and the rest are permitted by the sandbox policy but never offered to this agent.
+# Confirmed in practice: in evidence/day5/01-* the agent, asked to list its tools, names only the msadmin read tools besides maester__* and lokka__*.

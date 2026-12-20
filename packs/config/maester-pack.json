@@ -31,6 +31,12 @@
       "Default": "",
       "Sensitive": false,
       "Description": "Path to the redacted OpenClaw snapshot written by openclaw/scripts/maester-collect.py."
+    },
+    "OpenClaw.MicrosoftMcpBridges": {
+      "Type": "string[]",
+      "Default": [],
+      "Sensitive": false,
+      "Description": "Names of MCP servers that are the Microsoft MCP Server for IT Admins when the snapshot cannot show their URL: an OpenClaw server name, or a server name behind an mcporter bridge. Optional; the collector records bridged URLs itself."
     }
   }
 }

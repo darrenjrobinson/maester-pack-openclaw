@@ -130,8 +130,27 @@
           "env": {
             "OPENAI_API_KEY": "<redacted:inline-secret>"
           }
+        },
+        "msadmin-bridge": {
+          "command": "/usr/local/bin/mcporter",
+          "args": [
+            "--config",
+            "/home/agent/.config/mcporter-msadmin.json",
+            "serve",
+            "--servers",
+            "msadmin",
+            "--stdio"
+          ]
         }
       }
     }
+  },
+  "mcpBridges": {
+    "msadmin-bridge": [
+      {
+        "name": "msadmin",
+        "url": "https://mcp.svc.cloud.microsoft/admin"
+      }
+    ]
   }
 }

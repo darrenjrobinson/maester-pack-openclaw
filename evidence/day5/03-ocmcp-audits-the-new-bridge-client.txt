@@ -1,0 +1,11 @@
+# captured: 2026-12-20T12:56:44+11:00
+# host:     agenthost
+# command:  maester_run.py --pack ocmcp --identities good (live tenant, read-only sandbox), 20 Dec after the mcporter bridge signed in with the Microsoft MCP client app; lines for tests 1001 and 1002
+
+OCMCP good identities: 9 passed, 0 failed, 0 to investigate
+MP.OCMCP.1001 Passed - MCP OAuth clients are public clients with delegated access only
+    **Microsoft MCP Client (OpenClaw)**: public client, delegated access only, no credentials.
+MP.OCMCP.1002 Passed - MCP OAuth client scopes are read-only
+    **Microsoft MCP Client (OpenClaw)**: 5 delegated scope(s), none can change anything.
+
+# exit: 0
