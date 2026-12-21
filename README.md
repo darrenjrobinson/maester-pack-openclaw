@@ -1,8 +1,23 @@
-# maester-pack-openclaw
+# Maester packs for OpenClaw
 
-Two [Maester Packs](https://maester.dev/docs/packs) for [OpenClaw](https://openclaw.ai), plus the OpenClaw skill and automation that run them inside [NVIDIA OpenShell](https://docs.nvidia.com/openshell) sandboxes.
+[![Who audits the auditor? Watch the demo of OpenShell allowing authorised reads and blocking writes.](docs/post/who-audits-the-auditor.jpg)](https://www.youtube.com/watch?v=EkQdFmGMzfk)
 
-Built for the DEV OpenClaw Challenge: Round 2 (December 2026).
+**[Watch the demo (2:30)](https://www.youtube.com/watch?v=EkQdFmGMzfk) · [Read the DEV submission](https://dev.to/darrenjrobinson/who-audits-the-auditor-i-built-a-self-auditing-openclaw-agent-with-nvidia-openshell-that-checks-23pf) · [Review the evidence](EVIDENCE.md)**
+
+[![Release](https://img.shields.io/github/v/release/darrenjrobinson/maester-pack-openclaw)](https://github.com/darrenjrobinson/maester-pack-openclaw/releases/latest)
+[![Test packs](https://github.com/darrenjrobinson/maester-pack-openclaw/actions/workflows/test-pack.yml/badge.svg)](https://github.com/darrenjrobinson/maester-pack-openclaw/actions/workflows/test-pack.yml)
+[![MIT licence](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![20 Maester tests](https://img.shields.io/badge/Maester-20_tests-00876c)](#what-it-is)
+[![OpenClaw Challenge 2026](https://img.shields.io/badge/OpenClaw_Challenge-2026-orange)](https://dev.to/challenges/openclaw-2026-12-16)
+
+Every morning, [OpenClaw](https://openclaw.ai) runs two [Maester packs](https://maester.dev/docs/packs) to check its own configuration and the Microsoft identities behind its MCP servers. [NVIDIA OpenShell](https://docs.nvidia.com/openshell) enforces separate policies for the assessment workloads. The agent reports what changed and recommends fixes; administrators decide what to apply.
+
+## Judging this submission?
+
+- **30 seconds:** [See the architecture](#architecture) and where the sandbox boundaries sit.
+- **2 minutes 30 seconds:** [Watch the demo](https://www.youtube.com/watch?v=EkQdFmGMzfk), including the three denied requests and the morning briefing.
+- **5 minutes:** [Try the synthetic checks](#five-minute-try-it-path-no-tenant-no-openshell) without a tenant or OpenShell. Expect 6 passes and 5 deliberate failures.
+- **Inspect the results:** [Scheduled runs](evidence/day4/06-scheduled-pack-agent-runs.txt) · [Drift comparison](evidence/day4/04-diff-baseline-same-pack-config.txt) · [17-case regression harness](openclaw/tests/ocmcp-false-pass.ps1) · [Maester report](evidence/day2/11-maester-report-screenshot.png)
 
 ## What it is
 
@@ -19,6 +34,18 @@ Together they support a two-way story:
 
 ## Why two packs
 Maester packs declare what they reach (`Uses` in `maester-pack.json`), and Maester shows that at install. Keeping the offline config checks separate means the config pack declares nothing and installs as **Low risk**.
+
+## Architecture
+
+![OpenClaw runs the offline configuration check and the Microsoft identity audit in separate OpenShell sandboxes. The agent stays outside.](docs/diagram/overview.png)
+
+**Interactive walkthrough:** open [docs/diagram/index.html](docs/diagram/index.html) locally after cloning. Press `0` for the overview or `1`–`6` to step through the demo.
+
+### How the read-only boundary is checked
+
+1. **Declare and generate.** Each pack declares the services it needs. The [policy generator](openclaw/scripts/policy-from-pack.py) turns that manifest into a workload-specific OpenShell policy.
+2. **Verify separately.** The prover compares the [generated policies](evidence/day4/07-prover-all-policies-no-batch.txt) with operator-defined boundaries. A [write-enabled candidate](evidence/day4/02-prover-bad-candidates-aligned.txt) produces a counterexample.
+3. **Check enforcement.** The [legitimate audit](evidence/day4/05-runs-under-generated-policies.txt) completed. Under the identity audit policy, [OpenShell logged three denials](evidence/day4/03-hostile-proof-from-openshell-log.txt): an outbound transfer to an unapproved host, a Graph write and a token request to an unauthorised authority.
 
 ## Five-minute try-it path (no tenant, no OpenShell)
 
@@ -49,10 +76,6 @@ Expected: 6 passed, 5 failed against `snapshot-mixed.json`. The pack reads its s
 **Installing from GitHub instead of a clone** (v0.1.1 brings bridge-aware OCCFG.1013 and OCCFG.1014; use the updated collector): `Install-MtPack darrenjrobinson/maester-pack-openclaw/packs/config -AcceptRisk Low`. Maester installs only releases older than its 72-hour cooldown; add `-IncludeRecent` inside that window. For a public GitHub pack Maester sends one anonymous install event unless `MAESTER_DISABLE_TELEMETRY=1` is set. You still need a snapshot file, from the repo's `openclaw/fixtures/` or the collector.
 
 ## Sandboxed path (the real project)
-
-![Architecture overview](docs/diagram/overview.png)
-
-Interactive version, one scene per demo segment: open [`docs/diagram/index.html`](docs/diagram/index.html) in a browser (keys `0` to `6`).
 
 The OpenClaw side runs both packs in OpenShell sandboxes:
 - `OCCFG`: zero network
