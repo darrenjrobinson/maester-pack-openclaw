@@ -16,7 +16,7 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 | Sign-in bound to one tenant; no secret in process arguments; Landlock required | `openclaw/scripts/render-policy.py`, `evidence/day3/05-*` to `09-*` | Done 2026-12-18 |
 | Tests do not pass when they should not | `openclaw/tests/ocmcp-false-pass.ps1` (CI job), `evidence/day3/10-*` to `12-*` | Done 2026-12-18 |
 | Lokka's guardrails are a soft control a client can switch | `openclaw/scripts/lokka-guardrail-probe.py`, `evidence/day3/13-*` | Done 2026-12-18 |
-| Reproducible: the README quick start works on a clean machine | `evidence/day4/01-*`, `evidence/day5/02-*` | Done: local copy 2026-12-19; GitHub install from the immutable v0.1.0 release 2026-12-20 |
+| Reproducible: the README quick start works on a clean machine | `evidence/day4/01-*`, `evidence/day5/02-*`, `evidence/day6/02-*` | Done: local copy 2026-12-19; GitHub install from the immutable v0.1.0 release 2026-12-20; both packs installed from the immutable v0.1.1 release 2026-12-21 (install only) |
 | Hostile proof is authoritative: denials counted from OpenShell's own log | `openclaw/tests/hostile-proof-checks.sh`, `evidence/day4/03-*` | Done 2026-12-19 |
 | Sandbox policies are generated from the pack manifests and proven | `openclaw/scripts/policy-from-pack.py`, `openclaw/policies/generated/`, `evidence/day4/05-*`, `07-*` | Done 2026-12-19 |
 | Microsoft MCP Server for IT Admins (formerly for Enterprise) in the pack agent, read tools only | `docs/pack-agent-setup.md`, `evidence/day5/01-*` | Done 2026-12-20 |
@@ -110,7 +110,7 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - `maester_run.py` now stores a diff in each run summary: new failures, fixed tests and still-failing tests, compared with the previous stored run in `~/.local/share/marvin/maester-runs`.
 - The MCP wrapper now advertises that `run_audit` and `last_results` include the diff against the prior run, so the agent can report changes instead of repeating the whole world.
 - A real OpenClaw automation job, **Maester weekly audit**, is saved and enabled for **07:00 every Monday, Australia/Sydney**. It runs `maester_run.py --pack both --config live --identities demo`, suppresses delivery when there are no new failures and no fixes, and wakes this conversation only on change or failure.
-- The job's first scheduled run is pending on Monday 21 Dec 2026 at 07:00 Sydney. Until then, the workflow is implemented and scheduled but not yet evidenced by a completed unattended run.
+- The job's first scheduled run is pending on Monday 21 Dec 2026 at 07:00 Sydney. Until then, the workflow is implemented and scheduled but not yet evidenced by a completed unattended run. *(Superseded 19 Dec: the schedule is now two daily pack-agent automations, at 07:00 and 07:05 Sydney; see "Day 4: second review closed" and `docs/pack-agent-setup.md`. The runs recorded in `evidence/day4/06-*` were triggered by hand on 19 Dec. A capture of an unattended 07:00 run has not been added yet.)*
 
 ### Hostile pack fixture proven (18 Dec)
 - The hostile fixture under `openclaw/fixtures/hostile-pack/` is now wired into `maester_run.py` as `--pack hostile` and exposed through the MCP wrapper as `pack: hostile`.
