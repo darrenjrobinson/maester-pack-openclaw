@@ -46,7 +46,7 @@ Expected: 6 passed, 5 failed against `snapshot-mixed.json`. The pack reads its s
 
 **Check your own OpenClaw.** On the machine that runs OpenClaw, `python3 -I openclaw/scripts/maester-collect.py --out snapshot.json` writes a redacted snapshot (secret-like values replaced; it runs `openclaw security audit --json` and never `--fix`). Point `OpenClaw.SnapshotPath` at that file. The results describe your real setup, so keep them to yourself.
 
-**Installing from GitHub instead of a clone** (after the `v0.1.0` release): `Install-MtPack darrenjrobinson/maester-pack-openclaw/packs/config -AcceptRisk Low`. Maester installs only releases older than its 72-hour cooldown; add `-IncludeRecent` inside that window. For a public GitHub pack Maester sends one anonymous install event unless `MAESTER_DISABLE_TELEMETRY=1` is set. You still need a snapshot file, from the repo's `openclaw/fixtures/` or the collector.
+**Installing from GitHub instead of a clone** (v0.1.1 brings bridge-aware OCCFG.1013 and OCCFG.1014; use the updated collector): `Install-MtPack darrenjrobinson/maester-pack-openclaw/packs/config -AcceptRisk Low`. Maester installs only releases older than its 72-hour cooldown; add `-IncludeRecent` inside that window. For a public GitHub pack Maester sends one anonymous install event unless `MAESTER_DISABLE_TELEMETRY=1` is set. You still need a snapshot file, from the repo's `openclaw/fixtures/` or the collector.
 
 ## Sandboxed path (the real project)
 
