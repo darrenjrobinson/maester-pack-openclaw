@@ -181,6 +181,12 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - The demo tenant's display name ("EntraPulse") appears in `evidence/day2/05-*` and `06-*`. That is intentional and approved by the repo owner (20 Dec): the tenant is his own demo tenant, named after his own project. No tenant, app or subscription IDs appear anywhere.
 - README states that the mcporter token cache holds an administrator's refresh token on the Gateway host, and how to revoke it; the token cache is on the after-recording cleanup list.
 
+## 21 December 2026 — v0.1.1
+
+[Immutable release v0.1.1](https://github.com/darrenjrobinson/maester-pack-openclaw/releases/tag/v0.1.1) at dd7dc03 includes the updated collector and bridge checks. [Release CI passed](https://github.com/darrenjrobinson/maester-pack-openclaw/actions/runs/50728216627).
+
+[Fresh container install](evidence/day6/02-release-v0.1.1-github-install.txt) from /tmp/verify using Maester 3.0.0 and -IncludeRecent: OCCFG (11 tests) and OCMCP (9 tests) both Ready at v0.1.1; local scan Low for each. An initial attempt from the container root encountered a Split-Path error. The 72-hour cooldown ends at 15:28:36 Sydney time on 24 December.
+
 ## Rules we follow
 
 1. Capture at the time, with `evidence/scripts/capture.sh <day> <label> -- <command>`. Do not reconstruct later.

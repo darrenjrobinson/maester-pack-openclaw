@@ -1,0 +1,74 @@
+# captured: 2026-12-21T15:29:02+11:00
+# host:     agenthost
+# command:  Fresh PowerShell container; Maester 3.0.0; Install-MtPack from GitHub for config and mcp with -IncludeRecent; Get-MtPack
+
+
+  ╭─ Install a Maester Pack ─────────────────────────────────────────────────╮
+  │ OCCFG   OpenClaw Configuration                                    v0.1.1 │
+  │ darrenjrobinson.openclaw-config · by darrenjrobinson                     │
+  │                                                                          │
+  │ Checks the security configuration of an OpenClaw installation from a     │
+  │ redacted snapshot. Offline: no network, no tenant, no Graph.             │
+  ╰──────────────────────────────────────────────────────────────────────────╯
+
+    Source      github.com/darrenjrobinson/maester-pack-openclaw/packs/config @ dd7dc03 (ref v0.1.1)
+    Listing     Not listed: not scanned by Maester Packs. The risk below is from the scan on this computer.
+    Adds        11 tests (MP.OCCFG.*)
+    Reaches     only the services its tests list
+    Microsoft   no extra Graph scopes
+    Cooldown    NOT MET (72 hours)
+                the immutable release v0.1.1 was published 0 hours ago
+    Risk        LOW: text files only; no findings from the content checks
+
+    This pack runs PowerShell code inside your Maester session, with access to every connection in it,
+    your environment and your files. Maester checks what it can before it runs, but it is not a sandbox.
+
+
+  ✓ Installed OCCFG  darrenjrobinson.openclaw-config v0.1.1  11 tests (MP.OCCFG.*)
+    Recorded in /root/.maester/maester-config.json and /root/.maester/maester-packs.lock.json
+
+    Run only this pack:    Invoke-Maester -Pack OCCFG -SkipBuiltIn
+    Run it with the rest:  Invoke-Maester -Pack OCCFG
+    Run every pack:        Invoke-Maester -AllPacks
+    See installed packs:   Get-MtPack
+
+
+  ╭─ Install a Maester Pack ─────────────────────────────────────────────────╮
+  │ OCMCP   OpenClaw MCP Servers (Entra and Azure)                    v0.1.1 │
+  │ darrenjrobinson.openclaw-mcp · by darrenjrobinson                        │
+  │                                                                          │
+  │ Checks the Entra app registrations, consent, Conditional Access and      │
+  │ Azure access behind the MCP servers that OpenClaw uses against Entra and │
+  │ Azure. Read-only.                                                        │
+  ╰──────────────────────────────────────────────────────────────────────────╯
+
+    Source      github.com/darrenjrobinson/maester-pack-openclaw/packs/mcp @ dd7dc03 (ref v0.1.1)
+    Listing     Not listed: not scanned by Maester Packs. The risk below is from the scan on this computer.
+    Adds        9 tests (MP.OCMCP.*)
+    Reaches     Graph, Azure, graph.microsoft.com, management.azure.com
+    Microsoft   Graph scopes: Application.Read.All, Directory.Read.All, Policy.Read.All, RoleManagement.Read.All
+    Cooldown    NOT MET (72 hours)
+                the immutable release v0.1.1 was published 0 hours ago
+    Risk        LOW: text files only; no findings from the content checks
+
+    This pack runs PowerShell code inside your Maester session, with access to every connection in it,
+    your environment and your files. Maester checks what it can before it runs, but it is not a sandbox.
+
+
+  ✓ Installed OCMCP  darrenjrobinson.openclaw-mcp v0.1.1  9 tests (MP.OCMCP.*)
+    Recorded in /root/.maester/maester-config.json and /root/.maester/maester-packs.lock.json
+
+    Run only this pack:    Invoke-Maester -Pack OCMCP -SkipBuiltIn
+    Run it with the rest:  Invoke-Maester -Pack OCMCP
+    Run every pack:        Invoke-Maester -AllPacks
+    See installed packs:   Get-MtPack
+
+
+[32;1mId                             [0m[32;1m Version[0m[32;1m Status[0m
+[32;1m--                             [0m [32;1m-------[0m [32;1m------[0m
+maester.zero-trust-assessment   0.1.0   Ready
+darrenjrobinson.openclaw-config 0.1.1   Ready
+darrenjrobinson.openclaw-mcp    0.1.1   Ready
+
+
+# exit: 0
