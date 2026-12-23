@@ -1,0 +1,17 @@
+# captured: 2026-12-24T07:15:21+11:00
+# host:     agenthost
+# command:  msadmin after the overnight refresh: gateway [bundle-mcp] msadmin lines since 23 Dec 21:00 (none = no start failures), token-cache timestamps and refresh-token presence (no token values), today's scheduled runs, read-only GET /v1.0/users/$count
+
+$ journalctl --user --since 2026-12-23 21:00 | grep [bundle-mcp].*msadmin
+matching lines: 0
+
+msadmin cache: access token issued 2026-12-24 06:55 AEDT expires 2026-12-24 08:29 AEDT | refresh token stored: True | cache updated 2026-12-23T20:00:04.089Z
+(signed in 23 Dec 20:44; that token expired 22:07; a later issue time means it was refreshed without a person)
+
+RUN Maester daily audit (synthetic, publishable) 2026-12-24T07:00:00.004+11:00 status=ok delivery=delivered
+RUN Maester daily audit (live, private) 2026-12-24T07:05:00.007+11:00 status=ok delivery=delivered
+
+$ mcporter call msadmin.microsoft_graph_get relativeUrl=/v1.0/users/$count
+3
+
+# exit: 0
