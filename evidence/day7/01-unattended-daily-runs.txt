@@ -1,0 +1,46 @@
+# captured: 2026-12-23T20:20:51+11:00
+# host:     agenthost
+# command:  openclaw cron show/runs for the two Maester daily jobs, schedule-triggered runs only (job, run and session IDs and the owner's chat ID removed; the live run's content is private and omitted)
+
+JOB  Maester daily audit (synthetic, publishable)
+     agent: maesterpack   schedule: {"kind": "cron", "expr": "0 7 * * *", "tz": "Australia/Sydney", "staggerMs": 0}
+     model: openai/gpt-5.4   tools: ['maester__run_audit', 'maester__last_results', 'session_status']   delivery: announce to the owner
+     schedule-triggered runs: 4   (hand-triggered runs on 19-20 Dec not listed: 5)
+     RUN slot=2026-12-20T07:00:00+11:00 started=2026-12-20T07:00:00+11:00 finished=2026-12-20T07:00:51+11:00 trigger=schedule status=ok completion=succeeded model=gpt-5.4 duration=51844ms delivery=delivered channel=telegram
+         agent message:
+           | No change since 20261219-141101: 12 still failing. Read-only; ran inside OpenShell sandboxes.
+     RUN slot=2026-12-21T07:00:00+11:00 started=2026-12-21T07:00:00+11:00 finished=2026-12-21T07:00:52+11:00 trigger=schedule status=ok completion=succeeded model=gpt-5.4 duration=52518ms delivery=delivered channel=telegram
+         agent message:
+           | No change since 20261220-121539: 12 still failing.
+           | 
+           | Read-only run inside OpenShell sandboxes.
+     RUN slot=2026-12-22T07:00:00+11:00 started=2026-12-22T07:00:00+11:00 finished=2026-12-22T07:01:40+11:00 trigger=schedule status=ok completion=succeeded model=gpt-5.4 duration=100751ms delivery=delivered channel=telegram
+         agent message:
+           | Changed since `20261221-070005`:
+           | 
+           | - **FIXED** `MP.OCMCP.1005` [High] Azure identities behind the Azure MCP and Lokka are least privilege.
+           | 
+           | Blocker for the operator: configured MCP is incomplete for this scheduled run — `msadmin` failed to start with `listen EADDRINUSE: address already in use 127.0.0.1:3434`, so MCP-backed coverage should not be treated as fully available.
+           | 
+           | Read-only run inside OpenShell sandboxes. Reports: `/home/marvin/.local/share/marvin/maester-runs/20261222-070043/occfg/report.html`, `/home/marvin/.local/share/marvin/maester-runs/20261222-070043/ocmcp/report.html`
+     RUN slot=2026-12-23T07:00:00+11:00 started=2026-12-23T07:00:00+11:00 finished=2026-12-23T07:01:35+11:00 trigger=schedule status=ok completion=succeeded model=gpt-5.4 duration=95944ms delivery=delivered channel=telegram
+         agent message:
+           | No change since 20261222-070043: 11 still failing.
+     next scheduled run: 2026-12-24T07:00:00+11:00   consecutive errors: 0
+
+JOB  Maester daily audit (live, private)
+     agent: maesterpack   schedule: {"kind": "cron", "expr": "5 7 * * *", "tz": "Australia/Sydney", "staggerMs": 0}
+     model: openai/gpt-5.4   tools: ['maester__run_audit', 'maester__last_results', 'session_status']   delivery: announce to the owner
+     schedule-triggered runs: 4   (hand-triggered runs on 19-20 Dec not listed: 1)
+     RUN slot=2026-12-20T07:05:00+11:00 started=2026-12-20T07:05:00+11:00 finished=2026-12-20T07:05:51+11:00 trigger=schedule status=ok completion=succeeded model=gpt-5.4 duration=51841ms delivery=delivered channel=telegram
+         agent message: (93 characters, private, not recorded)
+     RUN slot=2026-12-21T07:05:00+11:00 started=2026-12-21T07:05:00+11:00 finished=2026-12-21T07:05:53+11:00 trigger=schedule status=ok completion=succeeded model=gpt-5.4 duration=53858ms delivery=delivered channel=telegram
+         agent message: (88 characters, private, not recorded)
+     RUN slot=2026-12-22T07:05:00+11:00 started=2026-12-22T07:05:00+11:00 finished=2026-12-22T07:06:38+11:00 trigger=schedule status=ok completion=succeeded model=gpt-5.4 duration=98319ms delivery=delivered channel=telegram
+         agent message: (349 characters, private, not recorded)
+     RUN slot=2026-12-23T07:05:00+11:00 started=2026-12-23T07:05:00+11:00 finished=2026-12-23T07:06:36+11:00 trigger=schedule status=ok completion=succeeded model=gpt-5.4 duration=96489ms delivery=delivered channel=telegram
+         agent message: (49 characters, private, not recorded)
+     next scheduled run: 2026-12-24T07:05:00+11:00   consecutive errors: 0
+
+
+# exit: 0

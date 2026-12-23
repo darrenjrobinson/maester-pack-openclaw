@@ -1,0 +1,37 @@
+# captured: 2026-12-23T20:32:16+11:00
+# host:     agenthost
+# command:  journalctl --user, gateway [bundle-mcp] lines for msadmin, 20 to 23 Dec (host prefix, process IDs and the mcporter config path removed); then mcporter list msadmin
+
+2026-12-20T08:19:18.178+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): SSE error: TypeError: fetch failed: Error: Request was cancelled.: Proxy response (407) !== 200 when HTTP Tunneling
+2026-12-20T12:07:35.591+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-20T12:15:05.905+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-20T12:16:08.392+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-21T07:00:32.713+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-21T07:05:32.713+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-21T08:22:52.605+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-21T08:24:58.246+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-21T08:40:37.103+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-21T08:41:24.564+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-21T08:42:05.403+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-21T08:42:53.872+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-21T08:48:09.409+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-21T08:49:43.800+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-21T08:54:32.483+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-21T09:00:04.327+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-21T09:08:24.338+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-21T09:17:27.115+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-21T09:36:37.876+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-21T09:43:12.248+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-22T07:00:34.928+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-22T07:05:31.769+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-22T10:45:36.997+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-23T07:00:34.573+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+2026-12-23T07:05:31.516+11:00 [bundle-mcp] failed to start server "msadmin" (mcporter serve --servers msadmin --stdio): listen EADDRINUSE: address already in use 127.0.0.1:3434
+
+$ mcporter list msadmin   (23 Dec)
+msadmin
+  tools unavailable · 1234ms · HTTP https://mcp.svc.cloud.microsoft/admin
+
+  Tools: <unavailable>
+
+# exit: 0

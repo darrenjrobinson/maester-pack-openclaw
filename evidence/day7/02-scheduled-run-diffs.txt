@@ -1,0 +1,49 @@
+# captured: 2026-12-23T20:31:40+11:00
+# host:     agenthost
+# command:  per-run counts and diffs from each scheduled run's stored summary.json, ~/.local/share/marvin/maester-runs (21 to 23 Dec)
+
+RUN 20261221-070005  config=mixed identities=demo  previous=20261220-121539
+    occfg: 6 passed, 5 failed, 12.5s, policy occfg-from-manifest.yaml
+    ocmcp: 2 passed, 7 failed, 21.3s, policy ocmcp-from-manifest.yaml
+    new failures: 0   fixed: 0
+
+RUN 20261222-070043  config=mixed identities=demo  previous=20261221-070005
+    occfg: 6 passed, 5 failed, 12.3s, policy occfg-from-manifest.yaml
+    ocmcp: 3 passed, 6 failed, 21.9s, policy ocmcp-from-manifest.yaml
+    new failures: 0   fixed: 1
+    CHANGED MP.OCMCP.1005 [High] Azure identities behind the Azure MCP and Lokka are least privilege: Failed -> Passed
+        before | **Lokka (OpenClaw)**: no role that can change resources at subscription scope or above (1 role assignment(s) read, 0 group membership(s) checked).
+        before | **Azure MCP (OpenClaw)** holds **Contributor** at subscription scope (directly).
+        after  | **Lokka (OpenClaw)**: no role that can change resources at subscription scope or above (1 role assignment(s) read, 0 group membership(s) checked).
+        after  | **Azure MCP (OpenClaw)**: no role that can change resources at subscription scope or above (1 role assignment(s) read, 0 group membership(s) checked).
+
+RUN 20261223-070043  config=mixed identities=demo  previous=20261222-070043
+    occfg: 6 passed, 5 failed, 11.7s, policy occfg-from-manifest.yaml
+    ocmcp: 3 passed, 6 failed, 20.8s, policy ocmcp-from-manifest.yaml
+    new failures: 0   fixed: 0
+
+RUN 20261221-070504  config=live identities=demo  previous=20261220-070502
+    occfg: 8 passed, 3 failed, 11.0s, policy occfg-from-manifest.yaml
+    ocmcp: 2 passed, 7 failed, 20.9s, policy ocmcp-from-manifest.yaml
+    new failures: 0   fixed: 0
+    CHANGED MP.OCCFG.1014 [Medium] Microsoft MCP Server uses the supported endpoint: Skipped -> Passed
+        before | No Microsoft MCP Server is configured.
+        after  | `msadmin` (bridge to `msadmin`)
+
+RUN 20261222-070539  config=live identities=demo  previous=20261221-070504
+    occfg: 8 passed, 3 failed, 11.7s, policy occfg-from-manifest.yaml
+    ocmcp: 3 passed, 6 failed, 21.0s, policy ocmcp-from-manifest.yaml
+    new failures: 0   fixed: 1
+    CHANGED MP.OCMCP.1005 [High] Azure identities behind the Azure MCP and Lokka are least privilege: Failed -> Passed
+        before | **Lokka (OpenClaw)**: no role that can change resources at subscription scope or above (1 role assignment(s) read, 0 group membership(s) checked).
+        before | **Azure MCP (OpenClaw)** holds **Contributor** at subscription scope (directly).
+        after  | **Lokka (OpenClaw)**: no role that can change resources at subscription scope or above (1 role assignment(s) read, 0 group membership(s) checked).
+        after  | **Azure MCP (OpenClaw)**: no role that can change resources at subscription scope or above (1 role assignment(s) read, 0 group membership(s) checked).
+
+RUN 20261223-070539  config=live identities=demo  previous=20261222-070539
+    occfg: 8 passed, 3 failed, 11.6s, policy occfg-from-manifest.yaml
+    ocmcp: 3 passed, 6 failed, 19.8s, policy ocmcp-from-manifest.yaml
+    new failures: 0   fixed: 0
+
+
+# exit: 0

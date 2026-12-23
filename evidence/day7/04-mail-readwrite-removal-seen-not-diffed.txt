@@ -1,0 +1,24 @@
+# captured: 2026-12-23T20:32:06+11:00
+# host:     agenthost
+# command:  finding lines for OCMCP 1001 and 1008 from the stored summary.json of the scheduled synthetic runs on 21 and 22 Dec
+
+RUN 20261221-070005  MP.OCMCP.1001 [High] MCP OAuth clients are public clients with delegated access only: Failed
+    | **Microsoft MCP Client (OpenClaw)**: public client, delegated access only, no credentials.
+    | **openclaw-agent**: **holds application permissions (`Mail.ReadWrite`), which act without a signed-in user; 1 client secret(s); no redirect URI, so it is not an interactive client**.
+RUN 20261221-070005  MP.OCMCP.1008 [High] The Lokka app holds no write permissions: Failed
+    | **Lokka (OpenClaw)**: read-only. 10 permission entr(ies), all recognised as read-only.
+    | **openclaw-agent** can change the tenant:
+    | declared: `Application: Mail.ReadWrite`, `Delegated: User.ReadWrite.All`
+    | granted: `Application: Mail.ReadWrite`, `Delegated: User.ReadWrite.All`
+
+RUN 20261222-070043  MP.OCMCP.1001 [High] MCP OAuth clients are public clients with delegated access only: Failed
+    | **Microsoft MCP Client (OpenClaw)**: public client, delegated access only, no credentials.
+    | **openclaw-agent**: **1 client secret(s); no redirect URI, so it is not an interactive client**.
+RUN 20261222-070043  MP.OCMCP.1008 [High] The Lokka app holds no write permissions: Failed
+    | **Lokka (OpenClaw)**: read-only. 10 permission entr(ies), all recognised as read-only.
+    | **openclaw-agent** can change the tenant:
+    | declared: `Delegated: User.ReadWrite.All`
+    | granted: `Delegated: User.ReadWrite.All`
+
+
+# exit: 0

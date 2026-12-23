@@ -10,7 +10,7 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 | Packs are valid and low risk | `Test-MtPack` output, CI run, report screenshots | Done 2026-12-18 |
 | State: each run is compared with the previous | `openclaw/skills/maester-run/scripts/maester_run.py`, stored `summary.json` with `diff` | Done 2026-12-18 |
 | Coordination: run, diff, report in one chain | `maester_run.py`, MCP tool `run_audit`, stored run summaries | Done 2026-12-18 |
-| Workflow: scheduled run without a human | Two pack-agent automations (synthetic and live), run records and the agent's messages: `evidence/day4/06-*` | Done 2026-12-19; daily 07:00 Sydney |
+| Workflow: scheduled run without a human | Two pack-agent automations (synthetic and live), run records and the agent's messages: `evidence/day4/06-*` (triggered by hand), `evidence/day7/01-*` (unattended) | Done 2026-12-19; daily 07:00 and 07:05 Sydney; 8 unattended runs 20 to 23 Dec, all ok and delivered |
 | OpenShell enforces read-only tenant access | `openclaw/policies/*.yaml`, `evidence/day2/01-*`, `evidence/day2/02-*`, Lokka denial captures | Done 2026-12-18 |
 | OpenShell installed and running | `evidence/day1/` | Done 2026-12-17 |
 | Sign-in bound to one tenant; no secret in process arguments; Landlock required | `openclaw/scripts/render-policy.py`, `evidence/day3/05-*` to `09-*` | Done 2026-12-18 |
@@ -110,7 +110,7 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 - `maester_run.py` now stores a diff in each run summary: new failures, fixed tests and still-failing tests, compared with the previous stored run in `~/.local/share/marvin/maester-runs`.
 - The MCP wrapper now advertises that `run_audit` and `last_results` include the diff against the prior run, so the agent can report changes instead of repeating the whole world.
 - A real OpenClaw automation job, **Maester weekly audit**, is saved and enabled for **07:00 every Monday, Australia/Sydney**. It runs `maester_run.py --pack both --config live --identities demo`, suppresses delivery when there are no new failures and no fixes, and wakes this conversation only on change or failure.
-- The job's first scheduled run is pending on Monday 21 Dec 2026 at 07:00 Sydney. Until then, the workflow is implemented and scheduled but not yet evidenced by a completed unattended run. *(Superseded 19 Dec: the schedule is now two daily pack-agent automations, at 07:00 and 07:05 Sydney; see "Day 4: second review closed" and `docs/pack-agent-setup.md`. The runs recorded in `evidence/day4/06-*` were triggered by hand on 19 Dec. A capture of an unattended 07:00 run has not been added yet.)*
+- The job's first scheduled run is pending on Monday 21 Dec 2026 at 07:00 Sydney. Until then, the workflow is implemented and scheduled but not yet evidenced by a completed unattended run. *(Superseded 19 Dec: the schedule is now two daily pack-agent automations, at 07:00 and 07:05 Sydney; see "Day 4: second review closed" and `docs/pack-agent-setup.md`. The runs recorded in `evidence/day4/06-*` were triggered by hand on 19 Dec. The unattended 07:00 and 07:05 runs from 20 to 23 Dec are captured in `evidence/day7/01-*`.)*
 
 ### Hostile pack fixture proven (18 Dec)
 - The hostile fixture under `openclaw/fixtures/hostile-pack/` is now wired into `maester_run.py` as `--pack hostile` and exposed through the MCP wrapper as `pack: hostile`.
@@ -186,6 +186,15 @@ Challenge rule: OpenClaw must perform a meaningful part of the project (tools, s
 [Immutable release v0.1.1](https://github.com/darrenjrobinson/maester-pack-openclaw/releases/tag/v0.1.1) at dd7dc03 includes the updated collector and bridge checks. [Release CI passed](https://github.com/darrenjrobinson/maester-pack-openclaw/actions/runs/50728216627).
 
 [Fresh container install](evidence/day6/02-release-v0.1.1-github-install.txt) from /tmp/verify using Maester 3.0.0 and -IncludeRecent: OCCFG (11 tests) and OCMCP (9 tests) both Ready at v0.1.1; local scan Low for each. An initial attempt from the container root encountered a Split-Path error. The 72-hour cooldown ends at 15:28:36 Sydney time on 24 December.
+
+## 23 December 2026 — unattended daily runs
+
+[Run records](evidence/day7/01-unattended-daily-runs.txt) for the two daily pack-agent automations, schedule-triggered runs only. Each job ran at its slot on 20, 21, 22 and 23 Dec: 8 runs, all `status=ok`, all delivered to the owner on Telegram, no human involved. The synthetic job's messages are recorded in full; the live job's are not, as before.
+
+- **A real change, caught the next morning.** Between the 21 and 22 Dec runs the repo owner removed **Contributor** at subscription scope from the Azure MCP (OpenClaw) identity in the demo tenant. Both 22 Dec runs reported `MP.OCMCP.1005` [High] as fixed (Failed to Passed, OCMCP 2 passed to 3 passed). The before and after finding lines are in [the stored run diffs](evidence/day7/02-scheduled-run-diffs.txt). All 20 tests ran in every scheduled run.
+- **A change the runs saw but did not report.** At the same time he removed the application permission `Mail.ReadWrite` from the `openclaw-agent` app. The 22 Dec runs recorded it: `1001` and `1008` no longer list it ([before and after](evidence/day7/04-mail-readwrite-removal-seen-not-diffed.txt)). Both tests still fail for other reasons (a client secret; delegated `User.ReadWrite.All`), and the run diff compares results, not finding details, so the message did not mention it. Known limit: a diff of finding lines is the next improvement.
+- **The Microsoft MCP Server bridge (`msadmin`) is not starting.** The gateway log shows a start failure every time the pack agent's session starts, from 20 Dec 12:07 onwards, including every 07:00 and 07:05 run (`EADDRINUSE` on `127.0.0.1:3434`, the bridge's OAuth callback port); on 23 Dec `mcporter list msadmin` shows its tools as unavailable ([log](evidence/day7/03-msadmin-bridge-start-failures.txt)). The scheduled audits do not use it (their tools are `run_audit`, `last_results` and `session_status`), so their results are unaffected. The agent flagged it once, on 22 Dec at 07:00, and not on other days. `evidence/day5/01-*` (20 Dec 08:21) shows the bridge working before this. Cause not yet confirmed; open.
+- The hand-triggered runs from 19 and 20 Dec are left out here; they are in `evidence/day4/06-*`.
 
 ## Rules we follow
 
