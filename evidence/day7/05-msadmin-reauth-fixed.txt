@@ -1,0 +1,24 @@
+# captured: 2026-12-23T20:49:55+11:00
+# host:     agenthost
+# command:  msadmin fixed: refresh-token presence and access-token times from the mcporter cache (no token values), then mcporter list msadmin, then one read-only call (GET /v1.0/users/$count)
+
+msadmin cache: access token issued 2026-12-23 20:44 AEDT expires 2026-12-23 22:07 AEDT | refresh token stored: True
+
+$ mcporter list msadmin
+msadmin
+   * useful result remains, call microsoft_graph_list_properties unless the schema is already visible,
+  function microsoft_graph_suggest_queries(intentDescription: string);
+   * Read Graph using GET. Call microsoft_graph_suggest_queries unless a fitting similar-intent result is
+   * in this conversation; if unhelpful, use microsoft_graph_list_properties unless the relevant schema
+   *                    segments. Use /beta for requests built from microsoft_graph_list_properties.
+   *                 microsoft_graph_suggest_queries example when present. When a previous successful
+  function microsoft_graph_get(relativeUrl: string, headers?: Record<string, unknown>);
+  function microsoft_graph_list_properties(entityName: string);
+   * Call it directly, without microsoft_graph_suggest_queries. For governed access, the service resolves
+   * tools.
+   * Check status with microsoft_graph_get; neither a failed read nor an unknown outcome means no request
+
+$ mcporter call msadmin.microsoft_graph_get (GET /v1.0/users/$count)
+3
+
+# exit: 0
